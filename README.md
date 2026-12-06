@@ -284,7 +284,9 @@ implementation of GFM Spec, we have found a few interesting details...
   www autolinks in cmark-gfm. E.g. `.https://orchi.tech` is recognized as an
   autolink by this library. We follow this.
 - `cmark_gfm-002`: Contrary to the GFM spec, extended autolinks in cmark-gfm do
-  not treat `[\v\f]` as space, while CM autolinks do. We follow this.
+  not treat `[\v\f]` as space, while CM autolinks do. Unicode spaces such as
+  NBSP are not whitespace for them either. This applies to the end of the link
+  and to the character before `www.`. We follow this.
 - `cmark_gfm-003`: cmark-gfm considers `<` as valid for autolink detection and
   trims the resulting link afterwards. So `https://or_chi.tech.<` leads to
   autolinking of `https://or_chi.tech`, although this wouldn't form autolink

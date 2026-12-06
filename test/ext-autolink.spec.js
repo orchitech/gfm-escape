@@ -44,6 +44,12 @@ describeEscapeBehavior('ext web autolink with chars before', mdEscaper, [
   ['a_http://orchi.tech/_cool_/_', 'a\\_http://orchi.tech/_cool_/&lowbar;'],
   ['a_www.orchi.tech/_cool_/_', 'a\\_www.orchi.tech/_cool_/&lowbar;'],
   ['a_www.or_chi.tech/_cool_/_', 'a\\_www.or_chi.tech/\\_cool\\_/\\_'],
+  ['Visit www.example.com/_x_ today', 'Visit www.example.com/_x&lowbar; today'],
+  ['Visit\twww.example.com today', 'Visit\twww.example.com today'],
+  ['Visit\nwww.example.com today', 'Visit\nwww.example.com today'],
+  // cmark-gfm takes only space, tab, CR and LF for whitespace, see cmark_gfm-002
+  ['Visit\u00a0www.example.com/_x_ today', 'Visit\u00a0www.example.com/\\_x\\_ today'],
+  ['Visit\fwww.example.com/_x_ today', 'Visit\fwww.example.com/\\_x\\_ today'],
 ]);
 
 describeEscapeBehavior('ext email autolink matching and escaping', mdEscaper, [

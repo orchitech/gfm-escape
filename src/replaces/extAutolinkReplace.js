@@ -93,8 +93,8 @@ const EXT_WEB_AUTOLINK_RE = (() => {
 
   const M_URL = autolinkedSchemeReStr;
   const M_WWW = autolinkedWwwReStr;
-  // see cmark_gfm-001
-  const M_BEFORE = `(?:\\b|_)(?=${M_URL})|(?:^|[${C.space}*_(]|~+)(?=${M_WWW})`;
+  // see cmark_gfm-001 and cmark_gfm-002
+  const M_BEFORE = `(?:\\b|_)(?=${M_URL})|(?:^|[ \\t\\n\\r*_(]|~+)(?=${M_WWW})`;
   return new RegExp(`(${M_BEFORE})(((${M_URL})|(${M_WWW}))${M_D}${MC_AFTER_D}*)`);
 })();
 
@@ -107,7 +107,8 @@ const EXT_EMAIL_AUTOLINK_RE = /[-+.\w]+@(?:[-\w]+\.)+[-\w]*[^\W_](?![-@\w])/;
  */
 function processExtWebAutolink(mctx) {
   const [m, before, linkMatch, linkStart, scheme, www] = mctx.match;
-  const outBefore = before ? `\\${before}` : '';
+  // escape a delimiter before the link, keep whitespace
+  const outBefore = before.trim() ? `\\${before}` : before;
   if (!shouldProcess(this)) {
     mctx.jump(before.length + linkStart.length);
     return `${outBefore}${linkStart}`;
