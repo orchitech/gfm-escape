@@ -90,7 +90,9 @@ The current full options are:
 See below for more details.
  
 `syntax`: suggests the syntax escaper is built for.
-The predefined syntaxes are available as members of `GfmEscape.Syntax`:
+The predefined syntaxes are available as members of `GfmEscape.Syntax` and can
+also be given by name, e.g. `new GfmEscape({}, 'codeSpan')`. An unknown name
+throws a `TypeError`. The syntaxes are:
 - `text`: normal text, the default.
 - `linkDestination`: text rendered `[sometext](here)`.
 - `cmAutolink`: text rendered `<here>`. Please note that a valid CommonMark must
