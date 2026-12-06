@@ -1,4 +1,5 @@
 import mergeOpts from '../utils/mergeOpts';
+import escapableBackslashReStr from '../utils/escapableBackslashReStr';
 
 const DOUBLE_Q = '"';
 const SINGLE_Q = '\'';
@@ -10,6 +11,7 @@ const defaultOpts = Object.freeze({
 });
 
 const LINK_TITLE_DELIMS_RE = /['"()]/g;
+const ESCAPABLE_BACKSLASH_RE = new RegExp(escapableBackslashReStr);
 
 const charDelims = {
   '"': DOUBLE_Q,
@@ -74,7 +76,7 @@ function processLinkTitleDelim({ match: [c] }) {
 }
 
 /**
- * Escape parentheses.
+ * Escape title delimiters and backslashes.
  */
 export default function linkTitleReplace() {
   if (!mergeOpts(this.opts, 'linkTitle', defaultOpts, true)) {
@@ -82,4 +84,5 @@ export default function linkTitleReplace() {
   }
   this.preprocessors.push(scanDelimiters);
   this.replaces.push([LINK_TITLE_DELIMS_RE, processLinkTitleDelim, true]);
+  this.replaces.push([ESCAPABLE_BACKSLASH_RE, '\\$&']);
 }

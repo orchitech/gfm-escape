@@ -1,8 +1,9 @@
 import { entityAmpersandReStr } from '../utils/entityAmpersandRes';
+import escapableBackslashReStr from '../utils/escapableBackslashReStr';
 
 const INLINE_RE = new RegExp([
   '[*_[\\]`<>]',
-  '\\\\(?=[-!"#$%&\'()*+,./:;<=>?@\\[\\\\\\]^_`{|}~]|$)',
+  escapableBackslashReStr,
   entityAmpersandReStr,
 ].join('|'));
 // $1: hard line break marker

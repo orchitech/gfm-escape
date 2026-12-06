@@ -53,4 +53,9 @@ describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
   ['tab\tand\nnewline', 'tab\tand\nnewline'],
   ['cool "link \'title\'"', 'cool "link \'title\'"'],
   ['&amp; is &lt;', '&amp;amp; is &amp;lt;'],
+  ['a\\', 'a\\\\'],
+  ['a\\(b', 'a\\\\(b'],
+  ['a\\"b', 'a\\\\"b'],
+  ['a\\b', 'a\\b'],
+  ['a\\&amp;', 'a\\\\&amp;amp;'],
 ]);
