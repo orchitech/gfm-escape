@@ -77,7 +77,7 @@ const defaultOpts = Object.freeze({
 
 // true if autolink match should be considered autolink in given matching context
 const shouldProcess = ({ gfmContext, escape: { opts } }) => (
-  !gfmContext.inLink && (!gfmContext.inImage || opts.autolink.inImage)
+  !gfmContext.inLink && (!gfmContext.inImage || opts.extAutolink.inImage)
 );
 
 // $1: before, $2: linkMatch, $3: linkStart, $4: scheme, $5: www.
