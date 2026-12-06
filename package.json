@@ -9,6 +9,7 @@
     "lint": "eslint --ext .js,.mjs .",
     "prebuild": "npm run lint",
     "build": "rollup -c",
+    "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
     "pretest": "npm run build",
     "test": "jasmine --config=test/jasmine.json",
     "prepublishOnly": "npm test"

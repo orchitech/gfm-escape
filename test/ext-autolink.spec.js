@@ -52,6 +52,20 @@ describeEscapeBehavior('ext web autolink with chars before', mdEscaper, [
   ['Visit\fwww.example.com/_x_ today', 'Visit\fwww.example.com/\\_x\\_ today'],
 ]);
 
+// The domain ends at any character cmark-gfm considers punctuation. A domain with
+// an underscore in one of its last two segments does not form an autolink.
+describeEscapeBehavior('ext web autolink domain end', mdEscaper, [
+  ['www.x_y.z$w.v/**a**b', 'www.x_y.z$w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z+w.v/**a**b', 'www.x_y.z+w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z=w.v/**a**b', 'www.x_y.z=w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z^w.v/**a**b', 'www.x_y.z^w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z|w.v/**a**b', 'www.x_y.z|w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z~w.v/**a**b', 'www.x_y.z~w.v/\\*\\*a\\*\\*b'],
+  ['www.x_y.z`w.v/**a**b', 'www.x_y.z\\`w.v/\\*\\*a\\*\\*b'],
+  ['https://x_y.z$w.v/**a**b', 'https://x_y.z$w.v/\\*\\*a\\*\\*b'],
+  ['www.example.com$/**a**b', 'www.example.com$/**a**b'],
+]);
+
 describeEscapeBehavior('ext email autolink matching and escaping', mdEscaper, [
   ['_zdepa@pepa.cz*', '\\_zdepa@pepa.cz\\*'],
   ['pe_pa@pe_pa.cz@pe_pa.cz*', 'pe_pa@pe_pa.cz@pe_pa.cz\\*'],
