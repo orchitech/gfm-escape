@@ -58,7 +58,7 @@ module.exports = {
         pass = `[${decodeURIComponent(links.join(', '))}]` === expectedStr;
       } else {
         pass = links.length === expected;
-        expectedStr = links.length;
+        expectedStr = expected;
       }
       return {
         pass,
