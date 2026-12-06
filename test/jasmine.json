@@ -4,6 +4,9 @@
     "**/*[sS]pec.js",
     "!**/*nospec.js"
   ],
+  "helpers": [
+    "helpers/**/*.js"
+  ],
   "env": {
     "stopSpecOnExpectationFailure": false,
     "random": false
