@@ -21,6 +21,11 @@ describeEscapeBehavior('table delimiter row', textEscaper, [
   [' |-| ', ' \\|-\\| '],
   ['|-', '\\|-'],
   ['-|', '-\\|'],
+  ['- | -', '\\- \\| -'],
+  ['- | - |', '\\- \\| - \\|'],
+  ['-\t| -', '\\-\t\\| -'],
+  [' - | -', ' \\- \\| -'],
+  ['a | b\n- | -', 'a | b\n\\- \\| -'],
 ]);
 
 describeEscapeBehavior('text syntax: pipe in inTable context', textEscaper, [

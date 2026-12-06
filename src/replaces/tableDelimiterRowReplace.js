@@ -11,8 +11,13 @@ const TABLE_DELIMITER_ROW_RE = (() => {
   return new RegExp(`^(?:${L_OR_BOTH}|${R_OR_NONE})${SP}$`);
 })();
 
+// A delimiter row can also be a bullet list item, e.g. `- | -`.
+const LIST_MARKER_RE = /^([ \t]*)-(?=[ \t])/;
+
 function processTableDelimiterRow({ match: [delimiterRow] }) {
-  return delimiterRow.replace(/\|/g, '\\|');
+  return delimiterRow
+    .replace(/\|/g, '\\|')
+    .replace(LIST_MARKER_RE, '$1\\-');
 }
 
 /**
