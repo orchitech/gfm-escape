@@ -66,6 +66,16 @@ describeEscapeBehavior('ext web autolink domain end', mdEscaper, [
   ['www.example.com$/**a**b', 'www.example.com$/**a**b'],
 ]);
 
+// The underscore check applies to the whole domain, not to a shorter prefix of it.
+describeEscapeBehavior('ext web autolink domain underscores', mdEscaper, [
+  ['www.a.x_y.z/**a**b', 'www.a.x_y.z/\\*\\*a\\*\\*b'],
+  ['www.a.b.c_d/**a**b', 'www.a.b.c_d/\\*\\*a\\*\\*b'],
+  ['https://a.x_y.z/**a**b', 'https://a.x_y.z/\\*\\*a\\*\\*b'],
+  ['www.a.b_c.d.e/**a**b', 'www.a.b_c.d.e/**a**b'],
+  ['www.a_b.c./**a**b', 'www.a_b.c./**a**b'],
+  ['www.example.com./**a**b', 'www.example.com./**a**b'],
+]);
+
 describeEscapeBehavior('ext email autolink matching and escaping', mdEscaper, [
   ['_zdepa@pepa.cz*', '\\_zdepa@pepa.cz\\*'],
   ['pe_pa@pe_pa.cz@pe_pa.cz*', 'pe_pa@pe_pa.cz@pe_pa.cz\\*'],

@@ -87,7 +87,7 @@ const EXT_WEB_AUTOLINK_RE = (() => {
   const MC_D3 = `(?:${MC_SD}|[-_])`; // 3rd+ level domain char
   const MC_D12 = `(?:${MC_SD}|-)`; // 1st and 2nd level domain char
   // see cmark_gfm-003
-  const M_D = `(?![-_.<>])(?:(?:${MC_D3}*\\.)*${MC_D12}*\\.)?${MC_D12}*(?!${MC_D3})`;
+  const M_D = `(?![-_.<>])(?:(?:${MC_D3}*\\.)*${MC_D12}*\\.)?${MC_D12}*(?!${MC_D3}|\\.)`;
   // see cmark_gfm-002
   const MC_AFTER_D = '[^ \\t\\n\\r]'; // after-domain char including '<' for our purposes
 
