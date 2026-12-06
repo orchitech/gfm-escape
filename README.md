@@ -106,7 +106,7 @@ throws a `TypeError`. The syntaxes are:
 
 `input`: the string to escape. Please note that correct escaping is currently
 only guaranteed when the input is trimmed and normalized in terms of whitespace.
-The library does not perfos qrm whitespace normalizing on its own, as it is often
+The library does not perform whitespace normalizing on its own, as it is often
 ensured by the source's origin, e.g. `textContent` of a normalized HTML DOM.
 Manual normalizing can be done with `input.trim().replace(/[ \t\n\r]+/g, ' ')`.
 If it is intended to keep the source somewhat organized in lines, the minimum
@@ -133,16 +133,17 @@ const x = {}; // not necessary as the surrounding delimiter is always '`'
 const context = { inTable: true };
 const escaped = escaper.escape('`array|string`', context, x);
 console.log(`\`${escaped}\``); // `` `array\|string` ``
-console.log(`${x.extraBacktickString.length} backtickts and ${x.extraSpace.length} spaces added.`);
+console.log(`${x.extraBacktickString.length} backticks and ${x.extraSpace.length} spaces added.`);
 // 1 backticks and 1 spaces added.
-
+```
+```js
 const linkTitleEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
 const x = {}; // needed as we let GfmEscape decide the surrounding delimiter
-let escaped = escaper.escape('cool "link \'title\'"', context, x);
+let escaped = linkTitleEscaper.escape('cool "link \'title\'"', {}, x);
 console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
 // (cool "link 'title'")
 
-escaped = escaper.escape('average link title', context, x);
+escaped = linkTitleEscaper.escape('average link title', {}, x);
 console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
 // "average link title"
 
@@ -151,8 +152,8 @@ const rigidLinkTitleEscaper = new GfmEscape({
     delimiters: '"',
   }
 }, GfmEscape.Syntax.linkTitle);
-// metadata not necessary, as the surronding delimiter will be always '"'
-escaped = escaper.escape('cool "link \'title\'"');
+// metadata not necessary, as the surrounding delimiter will be always '"'
+escaped = rigidLinkTitleEscaper.escape('cool "link \'title\'"');
 console.log(`"${escaped}"`);
 // "cool \"link 'title'\""
 ```
