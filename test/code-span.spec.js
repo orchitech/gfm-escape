@@ -1,4 +1,5 @@
 const GfmEscape = require('../dist/gfm-escape.cjs');
+const describeEscapeBehavior = require('./behavior/describeEscapeBehavior');
 
 const mdEscaper = new GfmEscape({
   table: true,
@@ -47,3 +48,15 @@ describe('code span syntax', () => {
     expect(mdEscaper.escape('|', { inTable: true }, metadata)).toBe('\\|');
   });
 });
+
+describeEscapeBehavior('code span syntax backtranslation', mdEscaper, [
+  'some thing',
+  '``some `thing',
+  'some `thing``',
+  '`',
+  ' x ',
+  '\nx',
+  'x\r\n',
+  '   ',
+  '*_x_*|`~~a~~',
+]);

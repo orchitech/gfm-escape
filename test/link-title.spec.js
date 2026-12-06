@@ -1,4 +1,5 @@
 const GfmEscape = require('../dist/gfm-escape.cjs');
+const describeEscapeBehavior = require('./behavior/describeEscapeBehavior');
 
 const mdEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
 
@@ -40,3 +41,11 @@ describe('link title syntax', () => {
     expect(metadata.delimiter).toBe('()');
   });
 });
+
+describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
+  'foo',
+  'foo"bar',
+  'foo\'"\'bar',
+  '("\'foo\'")',
+  ['*_[x]_*`&amp;', '*_[x]_*`&amp;amp;'],
+]);
