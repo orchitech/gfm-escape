@@ -25,6 +25,13 @@ describe('code span syntax', () => {
   it('adds spaces if there is space at start and end', () => {
     expect(mdEscaper.escape(' x ')).toBe('  x  ');
   });
+  it('adds spaces if there is space at start and end of multiple lines', () => {
+    expect(mdEscaper.escape(' a\nb ')).toBe('  a\nb  ');
+    expect(mdEscaper.escape('\na\r\nb ')).toBe(' \na\r\nb  ');
+  });
+  it('adds spaces if there is space at start and end and U+2028 inside', () => {
+    expect(mdEscaper.escape(' a\u2028b\u2028c ')).toBe('  a\u2028b\u2028c  ');
+  });
   it('does not add space if there is space only at start', () => {
     expect(mdEscaper.escape('\nx')).toBe('\nx');
   });
@@ -59,4 +66,8 @@ describeEscapeBehavior('code span syntax backtranslation', mdEscaper, [
   'x\r\n',
   '   ',
   '*_x_*|`~~a~~',
+  ' a\nb ',
+  '\na\r\nb ',
+  ' a\rb\rc ',
+  ' a\u2028b\u2028c ',
 ]);

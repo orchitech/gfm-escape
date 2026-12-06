@@ -44,3 +44,8 @@ describeLinearTime('linear time: tables', new GfmEscape({ table: true }), {
   'a delimiter row lookalike with long mixed padding': `- ${' \t'.repeat(N / 2)}|x`,
   'a long delimiter row': `${'| :-: '.repeat(N / 6)}|`,
 });
+
+describeLinearTime('linear time: code spans', new GfmEscape({}, GfmEscape.Syntax.codeSpan), {
+  'a long word after a space': ` ${'a'.repeat(N)}`,
+  'long contents after a space': ` ${'a '.repeat(N / 2)}x`,
+});
