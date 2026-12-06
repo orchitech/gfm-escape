@@ -15,4 +15,5 @@ describeEscapeBehavior('link destination syntax', mdEscaper, [
   ['http://x/a\\b', 'http://x/a\\b'],
   ['C:\\path\\to', 'C:\\path\\to'],
   ['a\\&amp;', 'a\\\\&amp;amp;'],
+  ['a\u0001b', 'a%01b'],
 ]);
