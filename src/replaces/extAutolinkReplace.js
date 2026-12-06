@@ -120,6 +120,8 @@ const EXT_WEB_AUTOLINK_RE = (() => {
 // takes quadratic time.
 const EXT_EMAIL_AUTOLINK_RE = /[-+.\w]@(?:[-\w]+\.)+[-\w]*[^\W_](?![-@\w])/;
 
+const TRAILING_PUNCTUATION = '?!.,:*_~\'";)';
+
 /**
  * Process extended web autolink-like sequence in a plain text input.
  * @param {MatchingContext} mctx matching context.
@@ -146,9 +148,13 @@ function processExtWebAutolink(mctx) {
   if (trail.length >= 6) {
     forceDelimiting = EXT_EMAIL_AUTOLINK_RE.test(trail) || EXT_WEB_AUTOLINK_RE.test(trail);
   }
-  // Trailing punctuation and ')'
-  linkEnd = link.search(/[?!.,:*_~'";)]+$/i);
-  if (linkEnd >= 0) {
+  // Trailing punctuation and ')'. Scan backwards, a regex anchored at the end
+  // would be tried from every punctuation run in the link.
+  linkEnd = link.length;
+  while (linkEnd > 0 && TRAILING_PUNCTUATION.indexOf(link.charAt(linkEnd - 1)) >= 0) {
+    linkEnd--;
+  }
+  if (linkEnd < link.length) {
     // treat matching ')' as part of the link
     let popen = 0;
     let pclose = 0;
