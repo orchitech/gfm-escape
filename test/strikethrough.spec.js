@@ -8,7 +8,7 @@ const escapeOpts = {
   extAutolink: true,
 };
 
-describeEscapeBehavior('striketrough prevention (double tilde)', new GfmEscape(escapeOpts), [
+describeEscapeBehavior('strikethrough prevention (double tilde)', new GfmEscape(escapeOpts), [
   ['x~y', 'x~y'],
   ['x~~y', 'x\\~~y'],
   ['x~~~y', 'x~~~y'],
@@ -28,7 +28,7 @@ describeEscapeBehavior('striketrough prevention (double tilde)', new GfmEscape(e
 ]);
 
 escapeOpts.strikethrough.optimizeForDoubleTilde = false;
-describeEscapeBehavior('striketrough prevention (no double tilde)', new GfmEscape(escapeOpts), [
+describeEscapeBehavior('strikethrough prevention (no double tilde)', new GfmEscape(escapeOpts), [
   ['x~y', 'x\\~y'],
   ['x~~y', 'x\\~\\~y'],
   ['x~~~y', 'x\\~\\~\\~y'],
@@ -48,7 +48,7 @@ describeEscapeBehavior('striketrough prevention (no double tilde)', new GfmEscap
 ]);
 
 escapeOpts.strikethrough = false;
-describeEscapeBehavior('striketrough prevention (no double tilde)', new GfmEscape(escapeOpts), [
+describeEscapeBehavior('strikethrough prevention disabled', new GfmEscape(escapeOpts), [
   ['a ~~b~~ c', 'a ~~b~~ c'],
   ['~~b~~', '~~b~~'],
 ]);

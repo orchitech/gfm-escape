@@ -30,8 +30,7 @@
     "eslint": "^8.57.1",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.32.0",
-    "jasmine": "^5.13.0",
-    "jasmine-diff": "^0.1.3",
+    "jasmine": "^7.0.0",
     "jsdom": "^29.1.1",
     "jsesc": "^3.1.0",
     "rollup": "^4.63.0"
@@ -39,6 +38,12 @@
   "overrides": {
     "cmark-gfm": {
       "node-addon-api": "^7.1.1"
+    },
+    "file-entry-cache": {
+      "flat-cache": "^4.0.1"
+    },
+    "jasmine": {
+      "glob": "^14.0.6"
     }
   },
   "keywords": [
