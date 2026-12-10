@@ -90,7 +90,9 @@ The current full options are:
 See below for more details.
  
 `syntax`: suggests the syntax escaper is built for.
-The predefined syntaxes are available as members of `GfmEscape.Syntax`:
+The predefined syntaxes are available as members of `GfmEscape.Syntax` and can
+also be given by name, e.g. `new GfmEscape({}, 'codeSpan')`. An unknown name
+throws a `TypeError`. The syntaxes are:
 - `text`: normal text, the default.
 - `linkDestination`: text rendered `[sometext](here)`.
 - `cmAutolink`: text rendered `<here>`. Please note that a valid CommonMark must
@@ -104,7 +106,7 @@ The predefined syntaxes are available as members of `GfmEscape.Syntax`:
 
 `input`: the string to escape. Please note that correct escaping is currently
 only guaranteed when the input is trimmed and normalized in terms of whitespace.
-The library does not perfos qrm whitespace normalizing on its own, as it is often
+The library does not perform whitespace normalizing on its own, as it is often
 ensured by the source's origin, e.g. `textContent` of a normalized HTML DOM.
 Manual normalizing can be done with `input.trim().replace(/[ \t\n\r]+/g, ' ')`.
 If it is intended to keep the source somewhat organized in lines, the minimum
@@ -131,16 +133,17 @@ const x = {}; // not necessary as the surrounding delimiter is always '`'
 const context = { inTable: true };
 const escaped = escaper.escape('`array|string`', context, x);
 console.log(`\`${escaped}\``); // `` `array\|string` ``
-console.log(`${x.extraBacktickString.length} backtickts and ${x.extraSpace.length} spaces added.`);
+console.log(`${x.extraBacktickString.length} backticks and ${x.extraSpace.length} spaces added.`);
 // 1 backticks and 1 spaces added.
-
+```
+```js
 const linkTitleEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
 const x = {}; // needed as we let GfmEscape decide the surrounding delimiter
-let escaped = escaper.escape('cool "link \'title\'"', context, x);
+let escaped = linkTitleEscaper.escape('cool "link \'title\'"', {}, x);
 console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
 // (cool "link 'title'")
 
-escaped = escaper.escape('average link title', context, x);
+escaped = linkTitleEscaper.escape('average link title', {}, x);
 console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
 // "average link title"
 
@@ -149,8 +152,8 @@ const rigidLinkTitleEscaper = new GfmEscape({
     delimiters: '"',
   }
 }, GfmEscape.Syntax.linkTitle);
-// metadata not necessary, as the surronding delimiter will be always '"'
-escaped = escaper.escape('cool "link \'title\'"');
+// metadata not necessary, as the surrounding delimiter will be always '"'
+escaped = rigidLinkTitleEscaper.escape('cool "link \'title\'"');
 console.log(`"${escaped}"`);
 // "cool \"link 'title'\""
 ```
@@ -284,7 +287,9 @@ implementation of GFM Spec, we have found a few interesting details...
   www autolinks in cmark-gfm. E.g. `.https://orchi.tech` is recognized as an
   autolink by this library. We follow this.
 - `cmark_gfm-002`: Contrary to the GFM spec, extended autolinks in cmark-gfm do
-  not treat `[\v\f]` as space, while CM autolinks do. We follow this.
+  not treat `[\v\f]` as space, while CM autolinks do. Unicode spaces such as
+  NBSP are not whitespace for them either. This applies to the end of the link
+  and to the character before `www.`. We follow this.
 - `cmark_gfm-003`: cmark-gfm considers `<` as valid for autolink detection and
   trims the resulting link afterwards. So `https://or_chi.tech.<` leads to
   autolinking of `https://or_chi.tech`, although this wouldn't form autolink
@@ -302,6 +307,16 @@ implementation of GFM Spec, we have found a few interesting details...
   `[foo](http://orchi.tech/foo\&lowbar;bar)` does not prevent entity reference
   from interpreting in rendered HTML. We use entity encoding instead, i.e. `&amp;`.
   The same applies to link titles.
+
+### Remarks on other renderers
+
+- `comrak-001`: [comrak](https://github.com/kivikakk/comrak) with the
+  `escaped_char_spans` render option keeps each backslash escape as a separate
+  node, and an extended email autolink then ends at the escape: `\_a@b.cz`
+  links to `mailto:a@b.cz` and `a\_@b.cz` is not linked at all. cmark-gfm
+  links both whole. We keep the backslash: the text renders correctly and only
+  the link is shorter or missing. Where the link matters, render the email as
+  a CommonMark autolink, e.g. `<a_@b.cz>`.
 
 ## Development
 

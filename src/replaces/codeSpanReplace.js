@@ -7,12 +7,25 @@ const longestBacktickString = (str) => {
     : '';
 };
 
-const SHOULD_ADD_SPACE_RE = /^`|^[ \r\n].*?[^ \r\n].*[ \r\n]$|`$/;
+const isSpace = (c) => c === ' ' || c === '\r' || c === '\n';
+
+/**
+ * A space must be added inside the delimiters when the contents start or end
+ * with a backtick, or when they start and end with a space and are not all
+ * spaces, as a renderer strips one space from each end then. Line endings
+ * count as spaces, see https://spec.commonmark.org/0.31.2/#code-spans
+ */
+const shouldAddSpace = (str) => {
+  const first = str.charAt(0);
+  const last = str.charAt(str.length - 1);
+  return first === '`' || last === '`'
+    || (isSpace(first) && isSpace(last) && /[^ \r\n]/.test(str));
+};
 
 function scanDelimiters(input) {
   const x = this.metadata;
   x.extraBacktickString = longestBacktickString(input);
-  x.extraSpace = SHOULD_ADD_SPACE_RE.test(input) ? ' ' : '';
+  x.extraSpace = shouldAddSpace(input) ? ' ' : '';
   return input;
 }
 

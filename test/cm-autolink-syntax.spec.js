@@ -41,6 +41,9 @@ describe('unaltered CM autolink', () => {
     'http://www.orchi.tech/foo&amp;bar/',
     'http://www.orchi.tech/foo&frac12;bar/',
     'http://www.orchi.tech/foo<bar/',
+    'http://www.orchi.tech/foo\u0001bar/',
+    'http://www.orchi.tech/foo\u001fbar/',
+    'http://www.orchi.tech/foo\u007fbar/',
   ].forEach((str) => {
     it(`is likely not possible to put '${str}' to autolink unaltered`, () => {
       expect(cmAutolink.wouldBeUnaltered(str)).toBeFalsy();

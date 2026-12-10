@@ -24,7 +24,8 @@ const gfmSetupDefault = (s) => [
   [tablePipeReplace, true],
   [linkDestinationReplace, s.name === LinkDestinationSyntax.name],
   [linkTitleReplace, s.name === LinkTitleSyntax.name],
-  [linkReplace, s.isLink],
+  // URL encoding is for URLs only, a link title is text
+  [linkReplace, s.isLink && s.name !== LinkTitleSyntax.name],
   [entityEntityReplace, s.isLink],
   [entityBackslashReplace, s.inlinesInterpreted],
   [emphasisNonDelimitersReplace, s.inlinesInterpreted],

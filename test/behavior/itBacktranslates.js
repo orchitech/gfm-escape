@@ -4,12 +4,22 @@ const { Syntax } = require('../../dist/gfm-escape.cjs');
 const SOME_URL = 'https://orchi.tech';
 const SOME_TEXT = 'GfmEscape';
 
+// Place the escaper output into the GFM construct of the syntax.
+// `x` is the metadata the escaper filled in.
 const syntaxCreators = {
   text: (md) => md,
   linkText: (md) => `[${md}](${SOME_URL})`,
   imageText: (md) => `![${md}](${SOME_URL})`,
   linkDestination: (md) => `[${SOME_TEXT}](${md})`,
+  linkTitle: (md, x) => `[${SOME_TEXT}](${SOME_URL} ${x.startDelimiter}${md}${x.endDelimiter})`,
   cmAutolink: (md) => `<${md}>`,
+  codeSpan: (md) => `\`${md}\``,
+};
+
+// Elements other than links the syntax is expected to render.
+const syntaxElements = {
+  imageText: ['img'],
+  codeSpan: ['code'],
 };
 
 const syntaxMatchers = {
@@ -26,14 +36,20 @@ const syntaxMatchers = {
     expect(render).toHaveSameTextContentAs(input);
     expect(render).toHaveLinks([SOME_URL]);
   },
-  imageText: (render) => {
+  imageText: (render, input) => {
     expect(render).toHaveSingleChildNode();
-    // TODO: add checks related to image
+    expect(render).toHaveImageAlt(input);
   },
   linkDestination: (render, input) => {
     expect(render).toHaveSingleChildNode();
     expect(render).toHaveSameTextContentAs(SOME_TEXT);
     expect(render).toHaveLinks([input]);
+  },
+  linkTitle: (render, input) => {
+    expect(render).toHaveSingleChildNode();
+    expect(render).toHaveSameTextContentAs(SOME_TEXT);
+    expect(render).toHaveLinks([SOME_URL]);
+    expect(render).toHaveLinkTitle(input);
   },
   cmAutolink: (render, input) => {
     expect(render).toHaveSingleChildNode();
@@ -44,6 +60,10 @@ const syntaxMatchers = {
     } else {
       expect(render).toHaveLinkTextsFrom(input);
     }
+  },
+  codeSpan: (render, input) => {
+    expect(render).toHaveSingleChildNode();
+    expect(render).toHaveCodeSpanText(input);
   },
 };
 
@@ -86,11 +106,12 @@ function itBacktranslates(input) {
       // unsupported
       return;
     }
-    const md = this.subject.escape(inputStr, gfmContext);
-    const mdToBacktranslate = syntaxCreators[ctxSyntax](md);
+    const metadata = {};
+    const md = this.subject.escape(inputStr, gfmContext, metadata);
+    const mdToBacktranslate = syntaxCreators[ctxSyntax](md, metadata);
     const render = new CmarkRender(mdToBacktranslate, this.subject.opts);
 
-    expect(render).not.toContainNonLinkElements();
+    expect(render).not.toContainNonLinkElements(syntaxElements[ctxSyntax]);
     // GFM syntax-specific matches
     syntaxMatchers[ctxSyntax](render, inputStr);
   });

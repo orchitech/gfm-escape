@@ -10,4 +10,11 @@ describeEscapeBehavior('link destination syntax', mdEscaper, [
   ['_foo&amp;bar_', '_foo&amp;amp;bar_'],
   ['<foo>', '\\<foo\\>'],
   ['', '<>'],
+  ['http://x/a\\', 'http://x/a\\\\'],
+  ['http://x/a\\(b', 'http://x/a\\\\\\(b'],
+  ['http://x/a\\b', 'http://x/a\\b'],
+  ['C:\\path\\to', 'C:\\path\\to'],
+  ['a\\&amp;', 'a\\\\&amp;amp;'],
+  ['a\u0001b', 'a%01b'],
+  ['a&#x0000041;', 'a&amp;#x0000041;'],
 ]);
