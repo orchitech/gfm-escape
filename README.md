@@ -308,6 +308,16 @@ implementation of GFM Spec, we have found a few interesting details...
   from interpreting in rendered HTML. We use entity encoding instead, i.e. `&amp;`.
   The same applies to link titles.
 
+### Remarks on other renderers
+
+- `comrak-001`: [comrak](https://github.com/kivikakk/comrak) with the
+  `escaped_char_spans` render option keeps each backslash escape as a separate
+  node, and an extended email autolink then ends at the escape: `\_a@b.cz`
+  links to `mailto:a@b.cz` and `a\_@b.cz` is not linked at all. cmark-gfm
+  links both whole. We keep the backslash: the text renders correctly and only
+  the link is shorter or missing. Where the link matters, render the email as
+  a CommonMark autolink, e.g. `<a_@b.cz>`.
+
 ## Development
 
 The development toolchain requires Node.js 20.19+ (20.19, 22.13 or 24 and newer).
