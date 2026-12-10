@@ -85,3 +85,17 @@ describeEscapeBehavior('ext email autolink matching and escaping', mdEscaper, [
   ['.http://example.org/,_x', '.http://example.org/,_x'], // see gfm_cmark-001
   [' .www.example.com/_,x_', ' .www.example.com/\\_,x\\_'],
 ]);
+
+// cmark-gfm checks a www domain from "www." on: the dot after "www" is enough
+// and any character may follow
+describeEscapeBehavior('ext www autolink with any domain start', mdEscaper, [
+  ['www._x.y.z', 'www._x.y.z'],
+  ['www.-x.com*', 'www.-x.com&ast;'],
+  ['www..x*', 'www..x&ast;'],
+  ['www.*x', 'www.*x'],
+  ['a_www.:x*', 'a\\_www.:x&ast;'],
+  ['a_www.@_a', 'a\\_www.@_a'],
+  ['www.>', 'www.&gt;'],
+  ['www.>b', 'www<!-- -->.\\>b'],
+  ['*www.<b', '\\*www<!-- -->.\\<b'],
+]);

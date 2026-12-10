@@ -87,15 +87,18 @@ const EXT_WEB_AUTOLINK_RE = (() => {
   const MC_D3 = `(?:${MC_SD}|[-_])`; // 3rd+ level domain char
   const MC_D12 = `(?:${MC_SD}|-)`; // 1st and 2nd level domain char
   // see cmark_gfm-003
-  const M_D = `(?![-_.<>])(?:(?:${MC_D3}*\\.)*${MC_D12}*\\.)?${MC_D12}*(?!${MC_D3}|\\.)`;
+  const M_D = `(?:(?:${MC_D3}*\\.)*${MC_D12}*\\.)?${MC_D12}*(?!${MC_D3}|\\.)`;
   // see cmark_gfm-002
   const MC_AFTER_D = '[^ \\t\\n\\r]'; // after-domain char including '<' for our purposes
 
   const M_URL = autolinkedSchemeReStr;
   const M_WWW = autolinkedWwwReStr;
+  // Only a URL needs a check of the domain start: cmark-gfm checks a www domain
+  // from "www." on, so any character may follow "www."
+  const M_URL_D = '(?![-_.<>])';
   // see cmark_gfm-001 and cmark_gfm-002
   const M_BEFORE = `(?:\\b|_)(?=${M_URL})|(?:^|[ \\t\\n\\r*_(]|~+)(?=${M_WWW})`;
-  return new RegExp(`(${M_BEFORE})(((${M_URL})|(${M_WWW}))${M_D}${MC_AFTER_D}*)`);
+  return new RegExp(`(${M_BEFORE})(((${M_URL})${M_URL_D}|(${M_WWW}))${M_D}${MC_AFTER_D}*)`);
 })();
 
 const EXT_EMAIL_AUTOLINK_RE = /[-+.\w]+@(?:[-\w]+\.)+[-\w]*[^\W_](?![-@\w])/;

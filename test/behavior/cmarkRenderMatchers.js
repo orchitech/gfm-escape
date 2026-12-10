@@ -7,8 +7,9 @@ const failMsg = (render, pass, phrase) => {
 
 const normalizeSpace = (str) => str.trim().replace(/[ \t\r\n]+/g, ' ');
 
+// cmark-gfm can trim a www link to a bare 'www', e.g. in 'www.*'
 const stripAddedScheme = (dest, text) => {
-  if (dest.startsWith('http://www.') && text.startsWith('www.')) {
+  if (dest.startsWith('http://www') && text.startsWith('www')) {
     return dest.replace(/^http:\/\//, '');
   }
   if (dest.startsWith('mailto:') && !text.startsWith('mailto:')) {
