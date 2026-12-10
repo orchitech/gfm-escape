@@ -93,9 +93,10 @@ const EXT_WEB_AUTOLINK_RE = (() => {
 
   const M_URL = autolinkedSchemeReStr;
   const M_WWW = autolinkedWwwReStr;
-  // Only a URL needs a check of the domain start: cmark-gfm checks a www domain
-  // from "www." on, so any character may follow "www."
-  const M_URL_D = '(?![-_.<>])';
+  // cmark-gfm requires a domain character right after the URL scheme
+  // (sd_autolink_issafe). It checks a www domain from "www." on, so any
+  // character may follow "www."
+  const M_URL_D = `(?=${MC_SD})`;
   // see cmark_gfm-001 and cmark_gfm-002
   const M_BEFORE = `(?:\\b|_)(?=${M_URL})|(?:^|[ \\t\\n\\r*_(]|~+)(?=${M_WWW})`;
   return new RegExp(`(${M_BEFORE})(((${M_URL})${M_URL_D}|(${M_WWW}))${M_D}${MC_AFTER_D}*)`);

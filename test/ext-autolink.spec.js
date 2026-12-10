@@ -99,3 +99,12 @@ describeEscapeBehavior('ext www autolink with any domain start', mdEscaper, [
   ['www.>b', 'www<!-- -->.\\>b'],
   ['*www.<b', '\\*www<!-- -->.\\<b'],
 ]);
+
+// cmark-gfm requires a domain character right after the URL scheme
+describeEscapeBehavior('ext url autolink without a domain', mdEscaper, [
+  ['https://*.a.cz and https://*.b.cz', 'https://\\*.a.cz and https://\\*.b.cz'],
+  ['http://\\:', 'http://\\\\:'],
+  ['a@x.cz.http://\\:', 'a@x.cz.http://\\\\:'],
+  ['http://é', 'http://é'],
+  ['http://*www.:x*', 'http://\\*www.:x&ast;'],
+]);
