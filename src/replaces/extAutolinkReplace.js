@@ -54,6 +54,18 @@
  *    CommonMark autolink construct to best match the rule of thumb.
  * 5. See related cmark_gfm-NNN notes in README.md.
  *
+ * Remarks for extended email autolinks:
+ * 1. They need no replace of their own. cmark-gfm finds them in the text
+ *    that is left after inline parsing ("within any text node" in the spec),
+ *    so www and URL autolinks take precedence. The text rules escape an email
+ *    as any other text: keeping the text from being interpreted comes first,
+ *    the link second. cmark-gfm still links an email with a backslash escape
+ *    (`\_a@b.cz` links to `mailto:_a@b.cz`), comrak with escaped char spans
+ *    cuts the link at the escape, see comrak-001 in README.md.
+ * 2. A replace matching the whole email used to take text that cmark-gfm
+ *    links as www or URL autolink: `a_www.b.cz@c.cz*` gave `a_www.b.cz@c.cz\*`
+ *    and cmark-gfm put the backslash in the www link.
+ *
  * @see https://github.github.com/gfm/#autolinks-extension-
  * @see https://github.com/github/cmark-gfm/blob/21f7420f42cd970732c65155befccb68e5b0144a/extensions/autolink.c
  */
@@ -102,7 +114,11 @@ const EXT_WEB_AUTOLINK_RE = (() => {
   return new RegExp(`(${M_BEFORE})(((${M_URL})${M_URL_D}|(${M_WWW}))${M_D}${MC_AFTER_D}*)`);
 })();
 
-const EXT_EMAIL_AUTOLINK_RE = /[-+.\w]+@(?:[-\w]+\.)+[-\w]*[^\W_](?![-@\w])/;
+// Tells whether a text contains an extended email autolink, not where it
+// starts: one local part character before '@' is enough for that. A whole local
+// part would be retried at every position of a long word with no '@', which
+// takes quadratic time.
+const EXT_EMAIL_AUTOLINK_RE = /[-+.\w]@(?:[-\w]+\.)+[-\w]*[^\W_](?![-@\w])/;
 
 /**
  * Process extended web autolink-like sequence in a plain text input.
@@ -166,24 +182,6 @@ function processExtWebAutolink(mctx) {
   return `${outBefore}${renderer.render()}`;
 }
 
-// $1: keep
-const GFM_EMAIL_UNDERSCORES_RE = /([a-z\d]_+)(?=[a-z\d])|_/gi;
-
-function processExtEmailAutolink(mctx) {
-  const [emailMatch] = mctx.match;
-  if (!shouldProcess(this)) {
-    const emailShred = emailMatch.match(/^.*?@/)[0];
-    mctx.jump(emailShred.length);
-    return this.escape.escape(emailShred, this.gfmContext, this.metadata);
-  }
-  // Thankfuly backlashs escapes are OK within extended email autolinks,
-  // since only strictly intraword underscores are safe to keep.
-  return emailMatch.replace(
-    GFM_EMAIL_UNDERSCORES_RE,
-    (m, keep) => (keep ? m : `\\${m}`),
-  );
-}
-
 /**
  * Apply extended autolink replaces according to escaper's configuration.
  */
@@ -194,5 +192,4 @@ export default function extAutolinkReplace() {
   this.replaces.push([EXT_WEB_AUTOLINK_RE,
     wrapPostprocessor(processExtWebAutolink, escapePipesIfInTable),
     true]);
-  this.replaces.push([EXT_EMAIL_AUTOLINK_RE, processExtEmailAutolink, true]);
 }

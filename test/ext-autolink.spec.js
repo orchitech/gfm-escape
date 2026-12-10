@@ -86,6 +86,14 @@ describeEscapeBehavior('ext email autolink matching and escaping', mdEscaper, [
   [' .www.example.com/_,x_', ' .www.example.com/\\_,x\\_'],
 ]);
 
+// cmark-gfm looks for emails only in the text left after inline parsing, so
+// a www or URL autolink inside an email-like text wins
+describeEscapeBehavior('ext email autolink containing a www autolink', mdEscaper, [
+  ['a_www.b.cz@c.cz*', 'a\\_www.b.cz@c.cz&ast;'],
+  ['user_www.example.com@example.org*', 'user\\_www.example.com@example.org&ast;'],
+  ['a_www.b.cz@c.cz, *x*', 'a\\_www.b.cz@c.cz, \\*x\\*'],
+]);
+
 // cmark-gfm checks a www domain from "www." on: the dot after "www" is enough
 // and any character may follow
 describeEscapeBehavior('ext www autolink with any domain start', mdEscaper, [

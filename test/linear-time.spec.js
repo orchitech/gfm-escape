@@ -1,0 +1,37 @@
+const GfmEscape = require('../dist/gfm-escape.cjs');
+
+// Inputs of this length take seconds with quadratic matching, while ordinary
+// prose of the same length takes a few milliseconds.
+const N = 50000;
+const LIMIT_MS = 150;
+
+function fastestRunMs(fn) {
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= LIMIT_MS; i++) {
+    const start = process.hrtime.bigint();
+    fn();
+    best = Math.min(best, Number(process.hrtime.bigint() - start) / 1e6);
+  }
+  return best;
+}
+
+function describeLinearTime(suite, escaper, cases) {
+  describe(suite, () => {
+    Object.entries(cases).forEach(([name, input]) => {
+      it(`escapes ${name} in linear time`, () => {
+        const ms = fastestRunMs(() => escaper.escape(input, {}, {}));
+        expect(ms).withContext(`${input.length} chars took ${ms.toFixed(0)} ms`).toBeLessThan(LIMIT_MS);
+      });
+    });
+  });
+}
+
+describeLinearTime('linear time: ext autolinks', new GfmEscape({ extAutolink: true }), {
+  'prose with links': 'See www.example.com/a_b or me@example.com. '.repeat(N / 40),
+  'a long word': 'a'.repeat(N),
+  'a long word with dots': 'a.'.repeat(N / 2),
+  'a long word with hyphens': 'a-'.repeat(N / 2),
+  'a long word with underscores': 'a_'.repeat(N / 2),
+  'an invalid www domain': `www.${'a.'.repeat(N / 2)}_`,
+  'an invalid URL domain': `http://${'a.'.repeat(N / 2)}_x`,
+});
