@@ -5,14 +5,19 @@
 // a few characters need escaping (identifiers with underscores, URLs, a line
 // that starts with a number and a dot). Markdown-heavy and crafted inputs are
 // in separate cases, see cases.js.
+//
+// Some English sentences use typographic punctuation (’ “ ” – —), as web pages
+// often do, and all Czech ones have letters beyond Latin-1. JavaScript engines
+// store such strings with two bytes per character, and V8 scans them with
+// regexps differently than one-byte strings: both kinds must be in the corpus.
 
 const EN = [
-  'Thanks for the quick reply, I will check it again tomorrow morning.',
+  'Thanks for the quick reply, I’ll check it again tomorrow morning.',
   'The release is scheduled for next Tuesday, assuming the tests pass.',
   'Please find the updated proposal attached; the pricing section has changed.',
   'We moved the meeting to 3:30 pm because half of the team is travelling.',
   'The installer fails on Windows 11 with error code 0x80070005 (access denied).',
-  'Could you send me the logs from yesterday\'s run? The ones from Monday are fine.',
+  'Could you send me the logs from yesterday’s run? The ones from Monday are fine.',
   'Most of our customers use the mobile app, so the web version has lower priority.',
   'The new dashboard shows revenue, churn and active users for the selected period.',
   'I have reviewed the contract and have two small comments on section 4.2.',
@@ -21,15 +26,15 @@ const EN = [
   'See https://example.com/docs/getting-started for the installation guide.',
   'Visit www.example.org or write to support@example.org if anything goes wrong.',
   'The report covers Q3 2026 and compares it with the same quarter last year.',
-  'It is a known issue, tracked as #1234, and a fix should land in version 3.2.',
+  'It’s a known issue, tracked as #1234, and a fix should land in version 3.2.',
   'The price is $49 per seat per month, or $490 per year when paid upfront.',
   'Use the search box at the top of the page to filter by name, e-mail or role.',
-  'Our office is closed on December 24-26; urgent requests go to the on-call line.',
+  'Our office is closed on December 24–26; urgent requests go to the on-call line.',
   'The config file lives in ~/.config/app/settings.json on Linux and macOS.',
   'When the queue grows over 1000 items, the worker scales up to 8 instances.',
   'Response times improved by 35 % after we enabled HTTP/2 and compression.',
   'The user_id column is indexed, but the created_at column is not.',
-  'In the second step, select "Import from CSV" and choose the file.',
+  'In the second step, select “Import from CSV” and choose the file.',
   'The ratio is roughly 3:1, i.e. three reads for every write.',
   '"It just works" was the most common answer in the survey.',
   'A rough estimate is 2*3 = 6 days of work, plus testing.',
@@ -38,12 +43,12 @@ const EN = [
   'The <title> element was missing on two pages, which hurt search rankings.',
   'Columns are separated by | in the export, not by commas.',
   'Do we still support Internet Explorer? No, not since 2022.',
-  'Please do not reply to this e-mail; it was sent from an unmonitored address.',
+  'Please don’t reply to this e-mail; it was sent from an unmonitored address.',
   'The keynote is followed by a panel discussion & networking lunch.',
   'The draft is about 80 % done; the remaining part is the appendix.',
   'Footnotes are marked with [1], [2] and so on.',
   'C++ and C# developers will find the syntax familiar.',
-  'Back up your data before upgrading, the migration cannot be undone.',
+  'Back up your data before upgrading — the migration can’t be undone.',
   'The build takes about 4 minutes on CI and 90 seconds locally.',
   'Weekly active users grew from 12,400 to 15,100 in six weeks.',
   'Alice suggested we rename the project, but nobody liked the new name.',
@@ -55,6 +60,10 @@ const EN = [
   'The meeting notes are on the shared drive under Projects/2026/Kickoff.',
   'Unfortunately the courier could not deliver the parcel on Friday.',
   'The test suite now runs in parallel, which saves about ten minutes.',
+  'We’re still waiting for the customer’s feedback on the “final” design.',
+  'The workshop runs 9:00–12:00, with a short break at 10:30.',
+  'That’s all for now — have a great weekend!',
+  'Please don\'t hesitate to ask if something isn\'t clear.',
 ];
 
 const CS = [
