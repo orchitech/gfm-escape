@@ -328,7 +328,10 @@ see the `@babel/env` targets in `rollup.config.mjs`.
 npm install   # builds the native cmark-gfm test dependency
 npm run lint
 npm test      # lints, builds and runs the specs against cmark-gfm
+npm run bench # compares speed and output of the local build with a release
 ```
+
+See `bench/index.js` for the benchmark options, e.g. comparing other builds.
 
 ## TODO
 
