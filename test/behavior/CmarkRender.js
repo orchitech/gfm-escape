@@ -1,7 +1,12 @@
 'use strict';
 
+const { execFileSync } = require('child_process');
 const cmark = require('cmark-gfm');
 const { JSDOM } = require('jsdom');
+
+// CMARK_GFM_BIN: render with this cmark-gfm executable instead of the npm
+// package cmark-gfm, which bundles cmark-gfm 0.29.0.gfm.0.
+const { CMARK_GFM_BIN } = process.env;
 
 // Config adapted from:
 // https://github.com/clear-code/redmine_common_mark/blob/master/init.rb
@@ -41,6 +46,25 @@ const cmarkOptsForEscapeOpts = (opts) => {
   return cmarkOpts;
 };
 
+const renderHtml = (md, cmarkOpts) => {
+  if (!CMARK_GFM_BIN) {
+    return cmark.renderHtmlSync(md, cmarkOpts);
+  }
+  const args = [];
+  Object.entries(cmarkOpts.extensions).forEach(([extension, enabled]) => {
+    if (enabled) {
+      args.push('-e', extension);
+    }
+  });
+  if (cmarkOpts.strikethroughDoubleTilde) {
+    args.push('--strikethrough-double-tilde');
+  }
+  if (cmarkOpts.validateUtf8) {
+    args.push('--validate-utf8');
+  }
+  return execFileSync(CMARK_GFM_BIN, args, { input: md, encoding: 'utf8' });
+};
+
 // One window for all renders: a JSDOM window takes megabytes and is not
 // released soon after use. Each render is parsed into its own element.
 let sharedWindow;
@@ -69,7 +93,7 @@ const renderedCmarkNode = (body) => {
 class CmarkRender {
   constructor(md, escapeOpts) {
     const cmarkOpts = cmarkOptsForEscapeOpts(escapeOpts);
-    const html = cmark.renderHtmlSync(md, cmarkOpts).replace(/\r?\n$/, '');
+    const html = renderHtml(md, cmarkOpts).replace(/\r?\n$/, '');
     this.md = md;
     this.node = renderedCmarkNode(parseHtml(html));
     this.window = sharedWindow;

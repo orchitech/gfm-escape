@@ -331,6 +331,9 @@ npm test      # lints, builds and runs the specs against cmark-gfm
 npm run bench # compares speed and output of the local build with a release
 ```
 
+The specs render with the npm package `cmark-gfm`, which bundles cmark-gfm
+0.29.0.gfm.0. To render with another cmark-gfm executable, e.g. a current
+release, set `CMARK_GFM_BIN` to its path.
 See `bench/index.js` for the benchmark options, e.g. comparing other builds.
 
 ## TODO
