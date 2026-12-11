@@ -2,6 +2,7 @@
 
 const { execFileSync } = require('child_process');
 const cmark = require('cmark-gfm');
+const cmarkPackage = require('cmark-gfm/package.json');
 const { JSDOM } = require('jsdom');
 
 // CMARK_GFM_BIN: render with this cmark-gfm executable instead of the npm
@@ -65,6 +66,10 @@ const renderHtml = (md, cmarkOpts) => {
   return execFileSync(CMARK_GFM_BIN, args, { input: md, encoding: 'utf8' });
 };
 
+const rendererVersion = () => (CMARK_GFM_BIN
+  ? `${CMARK_GFM_BIN}: ${execFileSync(CMARK_GFM_BIN, ['--version'], { encoding: 'utf8' }).split('\n')[0]}`
+  : `npm package cmark-gfm ${cmarkPackage.version}`);
+
 // One window for all renders: a JSDOM window takes megabytes and is not
 // released soon after use. Each render is parsed into its own element.
 let sharedWindow;
@@ -95,6 +100,7 @@ class CmarkRender {
     const cmarkOpts = cmarkOptsForEscapeOpts(escapeOpts);
     const html = renderHtml(md, cmarkOpts).replace(/\r?\n$/, '');
     this.md = md;
+    this.html = html;
     this.node = renderedCmarkNode(parseHtml(html));
     this.window = sharedWindow;
     this.extAutolink = cmarkOpts.extensions.autolink;
@@ -127,5 +133,7 @@ class CmarkRender {
     return doc.evaluate(countXpath, this.node, null, NUMBER_TYPE).numberValue;
   }
 }
+
+CmarkRender.rendererVersion = rendererVersion;
 
 module.exports = CmarkRender;
