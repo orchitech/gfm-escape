@@ -41,8 +41,20 @@ const cmarkOptsForEscapeOpts = (opts) => {
   return cmarkOpts;
 };
 
-const renderedCmarkNode = (doc) => {
-  let root = doc.getElementsByTagName('body')[0];
+// One window for all renders: a JSDOM window takes megabytes and is not
+// released soon after use. Each render is parsed into its own element.
+let sharedWindow;
+const parseHtml = (html) => {
+  if (!sharedWindow) {
+    sharedWindow = new JSDOM('<!DOCTYPE html><html><body></body></html>').window;
+  }
+  const body = sharedWindow.document.createElement('body');
+  body.innerHTML = html;
+  return body;
+};
+
+const renderedCmarkNode = (body) => {
+  let root = body;
   root.normalize();
   // unwrap <p> tag
   if (root.hasChildNodes() && root.childNodes.length === 1) {
@@ -58,10 +70,9 @@ class CmarkRender {
   constructor(md, escapeOpts) {
     const cmarkOpts = cmarkOptsForEscapeOpts(escapeOpts);
     const html = cmark.renderHtmlSync(md, cmarkOpts).replace(/\r?\n$/, '');
-    const wrappedHtml = `<html><body>${html}</body></html>`;
     this.md = md;
-    this.window = new JSDOM(wrappedHtml).window;
-    this.node = renderedCmarkNode(this.window.document);
+    this.node = renderedCmarkNode(parseHtml(html));
+    this.window = sharedWindow;
     this.extAutolink = cmarkOpts.extensions.autolink;
   }
 
