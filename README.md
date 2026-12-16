@@ -100,7 +100,8 @@ throws a `TypeError`. The syntaxes are:
   CommonMark autolink is an appropriate construct to use, we suggest to use
   the `isEncodable(input)` and `wouldBeUnaltered(input)` methods on the
   `Syntax.cmAutolink` object.
-- `codeSpan`: text rendered `` `here` ``.
+- `codeSpan`: text rendered `` `here` ``. Line endings are written as spaces,
+  which is how a code span renders them.
 - `linkTitle`: text rendered `[text](destination "here")` or
   `[text](destination 'here')` or `[text](destination (here))`. Line endings
   are written as `&#10;` and `&#13;`, so the title stays on one line.

@@ -25,22 +25,24 @@ describe('code span syntax', () => {
   it('adds spaces if there is space at start and end', () => {
     expect(mdEscaper.escape(' x ')).toBe('  x  ');
   });
-  it('adds spaces if there is space at start and end of multiple lines', () => {
-    expect(mdEscaper.escape(' a\nb ')).toBe('  a\nb  ');
-    expect(mdEscaper.escape('\na\r\nb ')).toBe(' \na\r\nb  ');
+  it('writes line endings as spaces', () => {
+    expect(mdEscaper.escape('a\r\nb\rc\nd')).toBe('a b c d');
+  });
+  it('adds spaces if there is a line ending at start and end', () => {
+    expect(mdEscaper.escape(' a\nb ')).toBe('  a b  ');
+    expect(mdEscaper.escape('\na\r\nb\r')).toBe('  a b  ');
   });
   it('adds spaces if there is space at start and end and U+2028 inside', () => {
     expect(mdEscaper.escape(' a\u2028b\u2028c ')).toBe('  a\u2028b\u2028c  ');
   });
   it('does not add space if there is space only at start', () => {
-    expect(mdEscaper.escape('\nx')).toBe('\nx');
+    expect(mdEscaper.escape('\nx')).toBe(' x');
   });
   it('does not add space if there is space only at end', () => {
-    expect(mdEscaper.escape('x\r\n')).toBe('x\r\n');
+    expect(mdEscaper.escape('x\r\n')).toBe('x ');
   });
   it('does not add space when there are only spaces', () => {
-    const str = '\n \r\n \r ';
-    expect(mdEscaper.escape(str).length).toBe(str.length);
+    expect(mdEscaper.escape('\n \r\n \r ')).toBe('      ');
   });
   it('does not escape pipes outside table', () => {
     const metadata = {};
@@ -70,4 +72,12 @@ describeEscapeBehavior('code span syntax backtranslation', mdEscaper, [
   '\na\r\nb ',
   ' a\rb\rc ',
   ' a\u2028b\u2028c ',
+  ['a\n* b', 'a * b'],
+  ['a\n> b', 'a > b'],
+  ['a\n<div>', 'a <div>'],
+  ['a\n~~~', 'a ~~~'],
+  ['a\n```b', '```a ```b```'],
+  ['a\n\nb', 'a  b'],
+  ['a\n    b', 'a     b'],
+  [' a\n', '  a  '],
 ]);
