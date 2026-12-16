@@ -40,6 +40,9 @@ describe('link title syntax', () => {
     expect(escaper.escape('("\'foo\'")', {}, metadata)).toBe('\\("\'foo\'"\\)');
     expect(metadata.delimiter).toBe('()');
   });
+  it('encodes all line endings', () => {
+    expect(mdEscaper.escape('a\r\nb\rc\n')).toBe('a&#13;&#10;b&#13;c&#10;');
+  });
 });
 
 describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
@@ -50,7 +53,14 @@ describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
   ['*_[x]_*`&amp;', '*_[x]_*`&amp;amp;'],
   ['average link title', 'average link title'],
   ['a <b> c', 'a <b> c'],
-  ['tab\tand\nnewline', 'tab\tand\nnewline'],
+  ['tab\tand\nnewline', 'tab\tand&#10;newline'],
+  ['a\n> b', 'a&#10;> b'],
+  ['a\n```', 'a&#10;```'],
+  ['a\n<div>', 'a&#10;<div>'],
+  ['a\n<!-- b', 'a&#10;<!-- b'],
+  ['a\n\nb', 'a&#10;&#10;b'],
+  ['a\n    b', 'a&#10;    b'],
+  ['a\n# b', 'a&#10;\\# b'],
   ['cool "link \'title\'"', 'cool "link \'title\'"'],
   ['&amp; is &lt;', '&amp;amp; is &amp;lt;'],
   ['a\\', 'a\\\\'],

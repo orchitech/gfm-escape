@@ -102,7 +102,8 @@ throws a `TypeError`. The syntaxes are:
   `Syntax.cmAutolink` object.
 - `codeSpan`: text rendered `` `here` ``.
 - `linkTitle`: text rendered `[text](destination "here")` or
-  `[text](destination 'here')` or `[text](destination (here))`.
+  `[text](destination 'here')` or `[text](destination (here))`. Line endings
+  are written as `&#10;` and `&#13;`, so the title stays on one line.
 
 `input`: the string to escape. Please note that correct escaping is currently
 only guaranteed when the input is trimmed and normalized in terms of whitespace.
