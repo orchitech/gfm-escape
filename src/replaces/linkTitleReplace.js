@@ -13,6 +13,12 @@ const defaultOpts = Object.freeze({
 const LINK_TITLE_DELIMS_RE = /['"()]/g;
 const ESCAPABLE_BACKSLASH_RE = new RegExp(escapableBackslashReStr);
 
+// A title spanning lines ends the link when a line starts a block that can
+// interrupt a paragraph (a block quote, a code fence, an HTML block) or when
+// a line is blank. Character references keep the title on one line.
+const LF_RE = /\n/;
+const CR_RE = /\r/;
+
 const charDelims = {
   '"': DOUBLE_Q,
   '\'': SINGLE_Q,
@@ -76,7 +82,7 @@ function processLinkTitleDelim({ match: [c] }) {
 }
 
 /**
- * Escape title delimiters and backslashes.
+ * Escape title delimiters and backslashes, encode line endings.
  */
 export default function linkTitleReplace() {
   if (!mergeOpts(this.opts, 'linkTitle', defaultOpts, true)) {
@@ -85,4 +91,6 @@ export default function linkTitleReplace() {
   this.preprocessors.push(scanDelimiters);
   this.replaces.push([LINK_TITLE_DELIMS_RE, processLinkTitleDelim, true]);
   this.replaces.push([ESCAPABLE_BACKSLASH_RE, '\\$&']);
+  this.replaces.push([LF_RE, '&#10;']);
+  this.replaces.push([CR_RE, '&#13;']);
 }

@@ -100,9 +100,11 @@ throws a `TypeError`. The syntaxes are:
   CommonMark autolink is an appropriate construct to use, we suggest to use
   the `isEncodable(input)` and `wouldBeUnaltered(input)` methods on the
   `Syntax.cmAutolink` object.
-- `codeSpan`: text rendered `` `here` ``.
+- `codeSpan`: text rendered `` `here` ``. Line endings are written as spaces,
+  which is how a code span renders them.
 - `linkTitle`: text rendered `[text](destination "here")` or
-  `[text](destination 'here')` or `[text](destination (here))`.
+  `[text](destination 'here')` or `[text](destination (here))`. Line endings
+  are written as `&#10;` and `&#13;`, so the title stays on one line.
 
 `input`: the string to escape. Please note that correct escaping is currently
 only guaranteed when the input is trimmed and normalized in terms of whitespace.
@@ -321,8 +323,9 @@ implementation of GFM Spec, we have found a few interesting details...
 ## Development
 
 The development toolchain requires Node.js 20.19+ (20.19, 22.13 or 24 and newer).
-The published bundles themselves keep targeting older runtimes and browsers,
-see the `@babel/env` targets in `rollup.config.mjs`.
+The published bundles themselves keep targeting older runtimes and browsers
+as ES5, see the `@babel/env` targets in `rollup.config.mjs`. `npm test` checks
+that the CommonJS and UMD bundles parse as ES5.
 
 ```sh
 npm install       # builds the native cmark-gfm test dependency

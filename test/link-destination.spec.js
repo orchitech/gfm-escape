@@ -16,5 +16,8 @@ describeEscapeBehavior('link destination syntax', mdEscaper, [
   ['C:\\path\\to', 'C:\\path\\to'],
   ['a\\&amp;', 'a\\\\&amp;amp;'],
   ['a\u0001b', 'a%01b'],
+  ['a\\ b', 'a\\\\%20b'],
+  ['a\\\u0001b', 'a\\\\%01b'],
+  ['a\\ b', 'a\\\\%C2%A0b'],
   ['a&#x0000041;', 'a&amp;#x0000041;'],
 ]);
