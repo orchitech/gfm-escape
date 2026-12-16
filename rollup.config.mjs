@@ -21,7 +21,7 @@ export default [
             '@babel/env', {
               modules: false,
               targets: {
-                browsers: '> 1%, IE 11, not op_mini all, not dead',
+                browsers: '> 1%, IE 11, not op_mini all',
                 node: 8,
                 esmodules: false,
               },

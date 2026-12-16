@@ -11,7 +11,8 @@
     "build": "rollup -c",
     "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
     "pretest": "npm run build",
-    "test": "jasmine --config=test/jasmine.json",
+    "test": "jasmine --config=test/jasmine.json && npm run test:es5",
+    "test:es5": "eslint --no-eslintrc --no-ignore --parser-options=ecmaVersion:5 dist/gfm-escape.cjs.js dist/gfm-escape.umd.js",
     "test:diff": "npm run build && node test/differential/index.js",
     "prepublishOnly": "npm test",
     "bench": "npm run build && node bench/index.js"
