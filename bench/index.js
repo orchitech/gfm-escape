@@ -17,7 +17,7 @@
  * Builds are given as paths to a checkout (its package.json "main" is used) or
  * to a built file. Each must be able to require union-replacer. A build
  * resolves it from its own location, so builds inside this checkout share its
- * version: the header shows which one each build uses.
+ * version: the header shows which one each build uses (see tools/builds.js).
  * To compare with a git ref instead of the release, e.g. master:
  *
  *   git worktree add ../gfm-escape-master master
@@ -29,56 +29,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { performance } = require('perf_hooks');
+const {
+  BASELINE, LOCAL_BUILD, parseArgs, last, loadBuild,
+} = require('../tools/builds');
 const { GFM, cases: defaultCases } = require('./cases');
 
 const MIN_SAMPLES = 5;
 const MIN_SAMPLE_TIME = 10; // ms, short runs are repeated within a sample
 const MAX_SHOWN_CHARS = 200;
-
-// --name=value or --name, all values are collected in arrays
-function parseArgs(argv) {
-  const result = {};
-  argv.forEach((arg) => {
-    const match = /^--([^=]+)(?:=(.*))?$/.exec(arg);
-    if (!match) throw new Error(`Unknown argument: ${arg}`);
-    const value = match[2] === undefined ? true : match[2];
-    result[match[1]] = (result[match[1]] || []).concat([value]);
-  });
-  return result;
-}
-
-function last(values) {
-  return values && values[values.length - 1];
-}
-
-function unionReplacerVersion(file) {
-  try {
-    const pkg = require.resolve('union-replacer/package.json', { paths: [path.dirname(file)] });
-    return `union-replacer@${require(pkg).version}`;
-  } catch (e) {
-    return 'union-replacer not found';
-  }
-}
-
-// modulePath is a package name, a package directory or a file
-function loadBuild(name, modulePath, description) {
-  const GfmEscape = require(modulePath);
-  const file = require.resolve(modulePath);
-  let label = description;
-  if (!label) {
-    try {
-      const pkg = require(path.join(modulePath, 'package.json'));
-      label = `${pkg.name}@${pkg.version}`;
-    } catch (e) {
-      label = 'build';
-    }
-  }
-  return {
-    name,
-    label: `${label}, ${unionReplacerVersion(file)} (${path.relative(process.cwd(), file)})`,
-    GfmEscape,
-  };
-}
 
 // One run escapes all inputs of the case with one escaper, built beforehand.
 function runner(build, testCase) {
@@ -201,7 +159,7 @@ function main() {
   const filter = args.filter ? new RegExp(last(args.filter)) : null;
   const shownDiffs = args.diffs ? Number(last(args.diffs) === true ? 3 : last(args.diffs)) : 0;
 
-  const baselinePath = last(args.baseline) ? path.resolve(last(args.baseline)) : 'gfm-escape-baseline';
+  const baselinePath = last(args.baseline) ? path.resolve(last(args.baseline)) : BASELINE;
   const builds = [loadBuild('baseline', baselinePath)]
     .concat((args.compare || []).map((spec) => {
       const match = /^(\w[\w.-]*):(.+)$/.exec(spec);
@@ -209,7 +167,7 @@ function main() {
         ? loadBuild(match[1], path.resolve(match[2]))
         : loadBuild(path.basename(spec), path.resolve(spec));
     }))
-    .concat([loadBuild('current', path.resolve(__dirname, '../dist/gfm-escape.cjs.js'), 'local build')]);
+    .concat([loadBuild('current', LOCAL_BUILD, 'local build')]);
 
   const cases = defaultCases.concat((args.file || []).map((file) => ({
     group: 'files',

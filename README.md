@@ -325,13 +325,18 @@ The published bundles themselves keep targeting older runtimes and browsers,
 see the `@babel/env` targets in `rollup.config.mjs`.
 
 ```sh
-npm install   # builds the native cmark-gfm test dependency
+npm install       # builds the native cmark-gfm test dependency
 npm run lint
-npm test      # lints, builds and runs the specs against cmark-gfm
-npm run bench # compares speed and output of the local build with a release
+npm test          # lints, builds and runs the specs against cmark-gfm
+npm run test:diff # compares the output of the local build with a release
+npm run bench     # compares speed and output of the local build with a release
 ```
 
-See `bench/index.js` for the benchmark options, e.g. comparing other builds.
+The specs and the differential test render with the npm package `cmark-gfm`,
+which bundles cmark-gfm 0.29.0.gfm.0. To render with another cmark-gfm
+executable, e.g. a current release, set `CMARK_GFM_BIN` to its path.
+See `test/differential/index.js` and `bench/index.js` for their options,
+e.g. comparing other builds.
 
 ## TODO
 

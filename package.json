@@ -12,6 +12,7 @@
     "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
     "pretest": "npm run build",
     "test": "jasmine --config=test/jasmine.json",
+    "test:diff": "npm run build && node test/differential/index.js",
     "prepublishOnly": "npm test",
     "bench": "npm run build && node bench/index.js"
   },
@@ -33,6 +34,7 @@
     "eslint": "^8.57.1",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.32.0",
+    "fast-check": "^4.11.0",
     "gfm-escape-baseline": "npm:gfm-escape@0.2.0",
     "jasmine": "^7.0.0",
     "jsdom": "^29.1.1",

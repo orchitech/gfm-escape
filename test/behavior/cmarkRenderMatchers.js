@@ -7,6 +7,18 @@ const failMsg = (render, pass, phrase) => {
 
 const normalizeSpace = (str) => str.trim().replace(/[ \t\r\n]+/g, ' ');
 
+// Percent-decode, or keep the string if it is not valid percent-encoding,
+// e.g. a lone '%' in the input or in a link text.
+const tryDecode = (decode, str) => {
+  try {
+    return decode(str);
+  } catch (e) {
+    return str;
+  }
+};
+const decodeUri = (str) => tryDecode(decodeURI, str);
+const decodeUriComponent = (str) => tryDecode(decodeURIComponent, str);
+
 // cmark-gfm can trim a www link to a bare 'www', e.g. in 'www.*'
 const stripAddedScheme = (dest, text) => {
   if (dest.startsWith('http://www') && text.startsWith('www')) {
@@ -63,8 +75,8 @@ module.exports = {
         pass = links.length > 0;
         expectedStr = pass ? 'any' : 'some'; // grammar police
       } else if (Array.isArray(expected)) {
-        expectedStr = `[${decodeURIComponent(expected.join(', '))}]`;
-        pass = `[${decodeURIComponent(links.join(', '))}]` === expectedStr;
+        expectedStr = `[${decodeUriComponent(expected.join(', '))}]`;
+        pass = `[${decodeUriComponent(links.join(', '))}]` === expectedStr;
       } else {
         pass = links.length === expected;
         expectedStr = expected;
@@ -77,10 +89,10 @@ module.exports = {
   }),
   toHaveLinkTextsFrom: () => ({
     compare: (render, expected) => {
-      const uriDecodedInput = decodeURIComponent(expected);
+      const uriDecodedInput = decodeUriComponent(expected);
       const pass = render.select('.//a').reduce((acc, link) => {
         const text = link.textContent;
-        return acc && uriDecodedInput.includes(decodeURI(text));
+        return acc && uriDecodedInput.includes(decodeUri(text));
       }, true);
       return {
         pass,
@@ -93,7 +105,7 @@ module.exports = {
       const pass = render.select('.//a').reduce((acc, link) => {
         const text = link.textContent;
         const dest = stripAddedScheme(link.getAttribute('href'), text);
-        return acc && decodeURI(text) === decodeURI(dest);
+        return acc && decodeUri(text) === decodeUri(dest);
       }, true);
       return {
         pass,
