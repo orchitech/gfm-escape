@@ -12,8 +12,7 @@
     "typecheck": "tsc -p src",
     "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
     "pretest": "npm run build",
-    "test": "jasmine --config=test/jasmine.json && npm run test:es5",
-    "test:es5": "eslint --no-eslintrc --no-ignore --parser-options=ecmaVersion:5 dist/gfm-escape.cjs.js dist/gfm-escape.umd.js",
+    "test": "jasmine --config=test/jasmine.json",
     "test:diff": "npm run build && node test/differential/index.js",
     "prepublishOnly": "npm test",
     "bench": "npm run build && node bench/index.js"
@@ -26,9 +25,6 @@
     "union-replacer": "^2.3.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/preset-env": "^7.29.7",
-    "@rollup/plugin-babel": "^7.1.0",
     "@rollup/plugin-commonjs": "^29.0.3",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^22.20.8",

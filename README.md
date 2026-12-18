@@ -323,10 +323,9 @@ implementation of GFM Spec, we have found a few interesting details...
 ## Development
 
 The development toolchain requires Node.js 22.18 or newer, which runs
-TypeScript sources directly.
-The published bundles themselves keep targeting older runtimes and browsers
-as ES5, see the `@babel/env` targets in `rollup.config.mjs`. `npm test` checks
-that the CommonJS and UMD bundles parse as ES5.
+TypeScript sources directly. The library is being rewritten in TypeScript
+on a new core (`src/core`). Until it replaces the old engine, Rollup bundles
+the old engine as it is, without transpiling it.
 
 ```sh
 npm install       # builds the native cmark-gfm test dependency
