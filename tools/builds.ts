@@ -35,7 +35,7 @@ export interface GfmContext {
 }
 
 /** What escape() tells about its output, filled in by the codeSpan and linkTitle syntaxes. */
-interface EscapeMetadata {
+export interface EscapeMetadata {
   extraBacktickString?: string;
   extraSpace?: string;
   delimiter?: string;
@@ -54,13 +54,13 @@ interface Syntax {
 type SyntaxClass = (abstract new (...args: never[]) => Syntax)
   & Readonly<Record<SyntaxName, Syntax>>;
 
-interface GfmEscape {
+export interface GfmEscape {
   readonly syntax: Syntax;
   readonly opts: EscapeOptions;
   escape(input: string, gfmContext?: GfmContext, metadata?: EscapeMetadata): string;
 }
 
-interface GfmEscapeClass {
+export interface GfmEscapeClass {
   new (opts?: EscapeOptions | null, syntax?: Syntax | string): GfmEscape;
   readonly Syntax: SyntaxClass;
 }

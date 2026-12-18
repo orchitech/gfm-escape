@@ -1,4 +1,7 @@
-const { Syntax: { cmAutolink } } = require('../dist/gfm-escape.cjs');
+import { describe, expect, it } from 'vitest';
+import GfmEscape from './gfmEscape.ts';
+
+const { cmAutolink } = GfmEscape.Syntax;
 
 describe('unaltered CM autolink', () => {
   [

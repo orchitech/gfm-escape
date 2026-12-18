@@ -1,5 +1,6 @@
-const GfmEscape = require('../dist/gfm-escape.cjs');
-const describeEscapeBehavior = require('./behavior/describeEscapeBehavior.cjs');
+import { describe, expect, it } from 'vitest';
+import GfmEscape from './gfmEscape.ts';
+import { describeEscapeBehavior } from './behavior/describeEscapeBehavior.ts';
 
 const mdEscaper = new GfmEscape({ strikethrough: true });
 

@@ -330,17 +330,20 @@ the old engine as it is, without transpiling it.
 ```sh
 npm install        # builds the native cmark-gfm test dependency
 npm run lint       # ESLint
-npm run typecheck  # tsc on the core and the tests
+npm run typecheck  # tsc on the core, the tests and the tools
 npm run knip       # unused files, exports and dependencies
-npm test           # lints, builds, runs the specs against cmark-gfm and the core tests
+npm test           # lints, builds, runs the specs and the core tests in Vitest
 npm run test:diff  # compares the output of the local build with a release
 npm run bench      # compares speed and output of the local build with a release
 ```
 
-The specs and the differential test render with the npm package `cmark-gfm`,
+The specs (`test/*.test.ts`) test the built old engine in `dist/`, so run
+`npm run build` before running them with `npx vitest` alone. They check the
+output and that it renders back to the input in cmark-gfm. The specs and the
+differential test render with the npm package `cmark-gfm`,
 which bundles cmark-gfm 0.29.0.gfm.0. To render with another cmark-gfm
 executable, e.g. a current release, set `CMARK_GFM_BIN` to its path.
-See `test/differential/index.cjs` and `bench/index.ts` for their options,
+See `test/differential/index.ts` and `bench/index.ts` for their options,
 e.g. comparing other builds.
 
 ## TODO

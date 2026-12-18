@@ -1,5 +1,7 @@
-const GfmEscape = require('../dist/gfm-escape.cjs');
-const describeEscapeBehavior = require('./behavior/describeEscapeBehavior.cjs');
+import { describe, expect, it } from 'vitest';
+import type { EscapeMetadata } from '../tools/builds.ts';
+import GfmEscape from './gfmEscape.ts';
+import { describeEscapeBehavior } from './behavior/describeEscapeBehavior.ts';
 
 const mdEscaper = new GfmEscape({
   table: true,
@@ -8,13 +10,13 @@ const mdEscaper = new GfmEscape({
 
 describe('code span syntax', () => {
   it('returns one backtick if there is no backtick', () => {
-    const metadata = {};
+    const metadata: EscapeMetadata = {};
     expect(mdEscaper.escape('some thing', {}, metadata)).toBe('some thing');
     expect(metadata.extraBacktickString).toBe('');
     expect(metadata.extraSpace).toBe('');
   });
   it('returns one more backtick than the longest backtick run in text', () => {
-    const metadata = {};
+    const metadata: EscapeMetadata = {};
     expect(mdEscaper.escape('``some `thing', {}, metadata)).toBe('`` ``some `thing ``');
     expect(metadata.extraBacktickString).toBe('``');
     expect(metadata.extraSpace).toBe(' ');
@@ -45,15 +47,15 @@ describe('code span syntax', () => {
     expect(mdEscaper.escape('\n \r\n \r ')).toBe('      ');
   });
   it('does not escape pipes outside table', () => {
-    const metadata = {};
+    const metadata: EscapeMetadata = {};
     expect(mdEscaper.escape('*_x_*|`~~a~~', {}, metadata)).toBe('`*_x_*|`~~a~~`');
   });
   it('escapes pipes in table', () => {
-    const metadata = {};
+    const metadata: EscapeMetadata = {};
     expect(mdEscaper.escape('*_x_*|~~a~~', { inTable: true }, metadata)).toBe('*_x_*\\|~~a~~');
   });
   it('escapes pipe in table when at start', () => {
-    const metadata = {};
+    const metadata: EscapeMetadata = {};
     expect(mdEscaper.escape('|', { inTable: true }, metadata)).toBe('\\|');
   });
 });

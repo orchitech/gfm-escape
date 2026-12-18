@@ -1,14 +1,11 @@
-const GfmEscape = require('../dist/gfm-escape.cjs');
-const describeEscapeBehavior = require('./behavior/describeEscapeBehavior.cjs');
+import GfmEscape from './gfmEscape.ts';
+import { describeEscapeBehavior } from './behavior/describeEscapeBehavior.ts';
 
-const escapeOpts = {
-  strikethrough: {
-    optimizeForDoubleTilde: true,
-  },
+const doubleTilde = new GfmEscape({
+  strikethrough: { optimizeForDoubleTilde: true },
   extAutolink: true,
-};
-
-describeEscapeBehavior('strikethrough prevention (double tilde)', new GfmEscape(escapeOpts), [
+});
+describeEscapeBehavior('strikethrough prevention (double tilde)', doubleTilde, [
   ['x~y', 'x~y'],
   ['x~~y', 'x\\~~y'],
   ['x~~~y', 'x~~~y'],
@@ -27,8 +24,11 @@ describeEscapeBehavior('strikethrough prevention (double tilde)', new GfmEscape(
   ['~~~~~', '\\~~~~\\~'],
 ]);
 
-escapeOpts.strikethrough.optimizeForDoubleTilde = false;
-describeEscapeBehavior('strikethrough prevention (no double tilde)', new GfmEscape(escapeOpts), [
+const anyTilde = new GfmEscape({
+  strikethrough: { optimizeForDoubleTilde: false },
+  extAutolink: true,
+});
+describeEscapeBehavior('strikethrough prevention (no double tilde)', anyTilde, [
   ['x~y', 'x\\~y'],
   ['x~~y', 'x\\~\\~y'],
   ['x~~~y', 'x\\~\\~\\~y'],
@@ -47,8 +47,8 @@ describeEscapeBehavior('strikethrough prevention (no double tilde)', new GfmEsca
   ['~~~~~', '\\~\\~\\~\\~\\~'],
 ]);
 
-escapeOpts.strikethrough = false;
-describeEscapeBehavior('strikethrough prevention disabled', new GfmEscape(escapeOpts), [
+const noStrikethrough = new GfmEscape({ strikethrough: false, extAutolink: true });
+describeEscapeBehavior('strikethrough prevention disabled', noStrikethrough, [
   ['a ~~b~~ c', 'a ~~b~~ c'],
   ['~~b~~', '~~b~~'],
 ]);

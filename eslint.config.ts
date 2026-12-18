@@ -22,25 +22,17 @@ const regexpsAfterEs2015 = Object.fromEntries(
 export default defineConfig(
   globalIgnores(['dist/', 'coverage/', 'tools/output/', '.work/', 'test/mytest*', 'test/browser/']),
 
-  // The old engine and its tooling stay JavaScript until the new core replaces
-  // them. They get the recommended rules only.
+  // The old engine and its Rollup config stay JavaScript until the new core
+  // replaces them. They get the recommended rules only.
   {
-    files: ['**/*.{js,mjs,cjs}'],
+    files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] },
   },
   {
-    files: ['**/*.cjs'],
-    languageOptions: { globals: globals.node, sourceType: 'commonjs' },
-  },
-  {
     files: ['rollup.config.mjs'],
     languageOptions: { globals: globals.node },
-  },
-  {
-    files: ['test/**/*.cjs'],
-    languageOptions: { globals: { ...globals.node, ...globals.jasmine } },
   },
 
   // TypeScript: the rules point at design problems that show as unpleasant
@@ -131,6 +123,8 @@ export default defineConfig(
     rules: {
       'vitest/no-focused-tests': 'error',
       'vitest/no-disabled-tests': 'error',
+      // Test helpers take the titles as arguments.
+      'vitest/valid-title': ['error', { allowArguments: true }],
       'max-lines-per-function': 'off',
     },
   },

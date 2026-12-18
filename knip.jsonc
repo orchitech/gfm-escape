@@ -1,7 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/core/index.ts", "tools/scripts/*.ts"],
-  "project": ["src/**/*.{js,ts}", "test/**/*.{cjs,ts}", "bench/**/*.ts", "tools/**/*.ts"],
+  "entry": [
+    "src/core/index.ts",
+    "tools/scripts/*.ts",
+    // specInputs.ts gives it to Vitest as a setup file.
+    "test/differential/recordEscapeCalls.ts"
+  ],
+  "project": ["src/**/*.{js,ts}", "test/**/*.ts", "bench/**/*.ts", "tools/**/*.ts"],
   // tools/builds.ts loads the baseline release by name.
   "ignoreDependencies": ["gfm-escape-baseline"]
 }

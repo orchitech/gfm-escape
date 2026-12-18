@@ -1,11 +1,13 @@
-const GfmEscape = require('../dist/gfm-escape.cjs');
+import { describe, expect, it } from 'vitest';
+import type { GfmEscape as Escaper } from '../tools/builds.ts';
+import GfmEscape from './gfmEscape.ts';
 
 // Inputs of this length take seconds with quadratic matching, while ordinary
 // prose of the same length takes a few milliseconds.
 const N = 50000;
 const LIMIT_MS = 150;
 
-function fastestRunMs(fn) {
+function fastestRunMs(fn: () => void): number {
   let best = Infinity;
   for (let i = 0; i < 3 && best >= LIMIT_MS; i++) {
     const start = process.hrtime.bigint();
@@ -15,14 +17,14 @@ function fastestRunMs(fn) {
   return best;
 }
 
-function describeLinearTime(suite, escaper, cases) {
+function describeLinearTime(suite: string, escaper: Escaper, cases: Record<string, string>): void {
   describe(suite, () => {
-    Object.entries(cases).forEach(([name, input]) => {
+    for (const [name, input] of Object.entries(cases)) {
       it(`escapes ${name} in linear time`, () => {
         const ms = fastestRunMs(() => escaper.escape(input, {}, {}));
-        expect(ms).withContext(`${input.length} chars took ${ms.toFixed(0)} ms`).toBeLessThan(LIMIT_MS);
+        expect(ms, `${input.length} chars took ${ms.toFixed(0)} ms`).toBeLessThan(LIMIT_MS);
       });
-    });
+    }
   });
 }
 
