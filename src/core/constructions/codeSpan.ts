@@ -9,7 +9,7 @@
  */
 import { escapeEach } from '../chars.ts';
 import type { PairedConstruction, PendingToken, Run } from '../Run.ts';
-import type { MatchingContext, Trigger } from '../Trigger.ts';
+import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
 export const codeSpanPairs: PairedConstruction = {
   resolve(tokens: PendingToken[]): void {
@@ -17,7 +17,7 @@ export const codeSpanPairs: PairedConstruction = {
     tokens.forEach(({ text }) => counts.set(text.length, (counts.get(text.length) ?? 0) + 1));
     tokens.forEach((token) => {
       // eslint-disable-next-line no-param-reassign
-      token.out = counts.get(token.text.length)! > 1 ? escapeEach(token.text) : token.text;
+      token.out = (counts.get(token.text.length) ?? 0) > 1 ? escapeEach(token.text) : token.text;
     });
   },
 };
@@ -26,7 +26,7 @@ export const backtickRun: Trigger = {
   pattern: /`+/,
   first: '`',
   recognize(this: Run, m: MatchingContext): string {
-    const run = m.capture(0)!;
+    const run = matchedText(m);
     if (!this.isolated) {
       return escapeEach(run);
     }

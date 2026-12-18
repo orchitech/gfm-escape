@@ -38,6 +38,14 @@ export interface EscapeContext {
   isolated?: boolean;
 }
 
+/** `maxIntrawordUnderscoreRun` as 0.2 reads it: `true` means 1. */
+function resolveUnderscoreRun(max: number | boolean | undefined): number | false {
+  if (typeof max === 'number') {
+    return max;
+  }
+  return max ? 1 : false;
+}
+
 /**
  * Resolve the options the way 0.2 does: a feature given as `true` or an object
  * is on, `emphasisNonDelimiters` is on unless turned off.
@@ -47,9 +55,7 @@ export function resolveOptions(opts: TextOptions = {}): ResolvedOptions {
   let emphasisNonDelimiters: ResolvedOptions['emphasisNonDelimiters'] = null;
   if (end === undefined || end) {
     const max = typeof end === 'object' ? end.maxIntrawordUnderscoreRun : undefined;
-    emphasisNonDelimiters = {
-      maxIntrawordUnderscoreRun: typeof max === 'number' ? max : (max ? 1 : false),
-    };
+    emphasisNonDelimiters = { maxIntrawordUnderscoreRun: resolveUnderscoreRun(max) };
   }
   return {
     strikethrough: strikethrough

@@ -7,10 +7,18 @@
  * Whether a run pairs is not looked at yet.
  */
 import {
-  CR, FF, LF, SPACE, TAB, UNDERSCORE, escapeEach, isAsciiAlphanumeric, isInlineSpace,
+  CR,
+  FF,
+  LF,
+  SPACE,
+  TAB,
+  UNDERSCORE,
+  escapeEach,
+  isAsciiAlphanumeric,
+  isInlineSpace,
 } from '../chars.ts';
 import type { Run } from '../Run.ts';
-import type { MatchingContext, Trigger } from '../Trigger.ts';
+import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
 // An extended autolink after `_` is a word of its own, so the `_` before it
 // can be a delimiter.
@@ -27,7 +35,7 @@ export const emphasisRun: Trigger = {
   pattern: /\*+|_+/,
   first: '*_',
   recognize(this: Run, m: MatchingContext): string {
-    const run = m.capture(0)!;
+    const run = matchedText(m);
     const options = this.options.emphasisNonDelimiters;
     if (options === null) {
       return escapeEach(run);

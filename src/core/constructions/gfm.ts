@@ -3,7 +3,7 @@
  */
 import { escapeEach } from '../chars.ts';
 import type { Run } from '../Run.ts';
-import type { MatchingContext, Trigger } from '../Trigger.ts';
+import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
 /**
  * Tilde runs. With `optimizeForDoubleTilde`, only a run of two tildes can be
@@ -16,8 +16,8 @@ export const tildeRun: Trigger = {
   pattern: /~+/,
   first: '~',
   recognize(this: Run, m: MatchingContext): string {
-    const run = m.capture(0)!;
-    if (!this.options.strikethrough!.optimizeForDoubleTilde) {
+    const run = matchedText(m);
+    if (this.options.strikethrough?.optimizeForDoubleTilde !== true) {
       return escapeEach(run);
     }
     const start = m.index;
@@ -61,5 +61,5 @@ export const tablePipe: Trigger = {
 export const autolinkStart: Trigger = {
   pattern: /:(?=\/\/)|www\./,
   first: ':w',
-  recognize: (m) => m.capture(0)!,
+  recognize: (m) => matchedText(m),
 };

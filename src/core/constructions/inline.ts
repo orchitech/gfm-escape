@@ -3,7 +3,7 @@
  * numeric character references, link brackets, `<` of autolinks and raw HTML,
  * and `>`, which 0.2 escapes anywhere for block quotes.
  */
-import type { Trigger } from '../Trigger.ts';
+import { matchedText, type Trigger } from '../Trigger.ts';
 
 /**
  * A backslash before ASCII punctuation would escape it, before a line ending
@@ -12,7 +12,7 @@ import type { Trigger } from '../Trigger.ts';
  * https://spec.commonmark.org/0.31.2/#backslash-escapes
  */
 export const backslash: Trigger = {
-  pattern: /\\(?=[!-/:-@[-`{-~]|[\r\n]|$)/,
+  pattern: /\\(?=[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~\r\n]|$)/,
   first: '\\\\',
   recognize: () => '\\\\',
 };
@@ -23,7 +23,7 @@ export const backslash: Trigger = {
  * https://spec.commonmark.org/0.31.2/#entity-and-numeric-character-references
  */
 export const characterReference: Trigger = {
-  pattern: /&(?=[a-zA-Z][a-zA-Z\d]*;|#\d{1,8};|#[xX][\da-fA-F]{1,8};)/,
+  pattern: /&(?=[a-z][a-z\d]*;|#\d{1,8};|#x[\da-f]{1,8};)/i,
   first: '&',
   recognize: () => '\\&',
 };
@@ -38,5 +38,5 @@ export const characterReference: Trigger = {
 export const inlineCharacter: Trigger = {
   pattern: /[[\]<>]/,
   first: '[\\]<>',
-  recognize: (m) => `\\${m.capture(0)!}`,
+  recognize: (m) => `\\${matchedText(m)}`,
 };

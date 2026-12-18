@@ -22,13 +22,27 @@ export interface PendingToken {
 
 type Part = string | PendingToken;
 
+/** What a run takes from its syntax besides the triggers. */
+export interface RunSyntax {
+  /** Constructions whose pending tokens are resolved at the end of a paragraph */
+  readonly paired: readonly PairedConstruction[];
+  /** Output at the end of the input, decided before the last unmatched slice is written */
+  readonly atEnd: (run: Run) => string;
+}
+
+/** The paragraph waiting for its pending tokens to be resolved. */
+interface PendingParagraph {
+  readonly parts: Part[];
+  readonly tokens: PendingToken[];
+}
+
 /**
  * State of one `escape()` call. It is the UnionReplacer builder and the `this`
  * of the triggers: the scanner hands it the unmatched slices of the input and
  * the triggers' output.
  *
  * Output goes straight to a string. Only once a trigger adds a pending token
- * does the rest of the paragraph wait in `parts`, until a blank line or the
+ * does the rest of the paragraph wait in `pending`, until a blank line or the
  * end of the input resolves the tokens.
  */
 export class Run {
@@ -42,25 +56,16 @@ export class Run {
   // a trigger can still take back its end.
   private tailStart = 0;
   private tailEnd = 0;
-  private parts: Part[] | null = null;
-  private tokens: PendingToken[] | null = null;
-  private readonly paired: readonly PairedConstruction[];
-  private readonly atEnd: (run: Run) => string;
+  private pending: PendingParagraph | null = null;
+  private readonly syntax: RunSyntax;
 
-  constructor(
-    input: string,
-    options: ResolvedOptions,
-    context: EscapeContext,
-    paired: readonly PairedConstruction[],
-    atEnd: (run: Run) => string,
-  ) {
+  constructor(input: string, options: ResolvedOptions, context: EscapeContext, syntax: RunSyntax) {
     this.input = input;
     this.options = options;
     this.context = context;
     this.atLineStart = context.atLineStart !== false;
     this.isolated = context.isolated === true;
-    this.paired = paired;
-    this.atEnd = atEnd;
+    this.syntax = syntax;
   }
 
   /** Start of the unmatched slice that ends at the current match. */
@@ -100,10 +105,10 @@ export class Run {
   }
 
   private append(s: string): void {
-    if (this.parts === null) {
+    if (this.pending === null) {
       this.out += s;
     } else {
-      this.parts.push(s);
+      this.pending.parts.push(s);
     }
   }
 
@@ -111,37 +116,29 @@ export class Run {
   addPending(construction: PairedConstruction, start: number, text: string): void {
     this.flushTail();
     const token: PendingToken = { construction, start, text, out: text };
-    if (this.parts === null) {
-      this.parts = [];
-      this.tokens = [];
-    }
-    this.parts.push(token);
-    this.tokens!.push(token);
+    this.pending ??= { parts: [], tokens: [] };
+    this.pending.parts.push(token);
+    this.pending.tokens.push(token);
   }
 
   /** Resolve the pending tokens: the paragraph ends before the next output. */
   endParagraph(): void {
-    if (this.parts === null) {
+    if (this.pending === null) {
       return;
     }
     this.flushTail();
-    const { parts, tokens } = this;
-    if (tokens === null) {
-      return;
-    }
-    this.paired.forEach((construction) => {
+    const { parts, tokens } = this.pending;
+    this.syntax.paired.forEach((construction) => {
       const own = tokens.filter((token) => token.construction === construction);
       if (own.length > 0) {
         construction.resolve(own, this);
       }
     });
     let out = '';
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i]!;
+    for (const part of parts) {
       out += typeof part === 'string' ? part : part.out;
     }
-    this.parts = null;
-    this.tokens = null;
+    this.pending = null;
     this.out += out;
   }
 
@@ -168,7 +165,7 @@ export class Run {
 
   build(): string {
     // decided before the tail is written, which tells what was left unmatched
-    const end = this.atEnd(this);
+    const end = this.syntax.atEnd(this);
     this.flushTail();
     if (end !== '') {
       this.append(end);

@@ -1,4 +1,4 @@
-/* eslint-disable global-require, import/no-dynamic-require */
+/* eslint-disable global-require */
 // Shared by the benchmark and the differential test: loading the builds they
 // compare and parsing their command-line options.
 

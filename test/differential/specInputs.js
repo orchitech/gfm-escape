@@ -13,7 +13,7 @@ const MAX_LENGTH = 1000;
  * @returns {Promise<Object[]>} { syntax, opts, context, input }
  */
 async function specInputs() {
-  // eslint-disable-next-line global-require, import/no-dynamic-require
+  // eslint-disable-next-line global-require
   const GfmEscape = require(LOCAL_BUILD);
   const syntaxNames = new Map(Object.keys(GfmEscape.Syntax)
     .filter((name) => GfmEscape.Syntax[name] instanceof GfmEscape.Syntax)
