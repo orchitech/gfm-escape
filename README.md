@@ -322,7 +322,8 @@ implementation of GFM Spec, we have found a few interesting details...
 
 ## Development
 
-The development toolchain requires Node.js 20.19+ (20.19, 22.13 or 24 and newer).
+The development toolchain requires Node.js 22.18 or newer, which runs
+TypeScript sources directly.
 The published bundles themselves keep targeting older runtimes and browsers
 as ES5, see the `@babel/env` targets in `rollup.config.mjs`. `npm test` checks
 that the CommonJS and UMD bundles parse as ES5.
