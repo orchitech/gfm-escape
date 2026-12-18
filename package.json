@@ -7,6 +7,7 @@
   "browser": "dist/gfm-escape.umd.js",
   "scripts": {
     "lint": "eslint .",
+    "knip": "knip",
     "prebuild": "npm run lint",
     "build": "rollup -c",
     "typecheck": "tsc -p src && tsc -p .",
@@ -47,6 +48,7 @@
     "jiti": "^2.7.0",
     "jsdom": "^29.1.1",
     "jsesc": "^3.1.0",
+    "knip": "^6.56.2",
     "rollup": "^4.63.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

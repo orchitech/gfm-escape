@@ -328,11 +328,13 @@ on a new core (`src/core`). Until it replaces the old engine, Rollup bundles
 the old engine as it is, without transpiling it.
 
 ```sh
-npm install       # builds the native cmark-gfm test dependency
-npm run lint
-npm test          # lints, builds and runs the specs against cmark-gfm
-npm run test:diff # compares the output of the local build with a release
-npm run bench     # compares speed and output of the local build with a release
+npm install        # builds the native cmark-gfm test dependency
+npm run lint       # ESLint
+npm run typecheck  # tsc on the core and the tests
+npm run knip       # unused files, exports and dependencies
+npm test           # lints, builds, runs the specs against cmark-gfm and the core tests
+npm run test:diff  # compares the output of the local build with a release
+npm run bench      # compares speed and output of the local build with a release
 ```
 
 The specs and the differential test render with the npm package `cmark-gfm`,
