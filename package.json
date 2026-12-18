@@ -2,20 +2,23 @@
   "name": "gfm-escape",
   "version": "0.2.0",
   "description": "Markdown and GFM escaper for converting plaintext into escaped Markdown",
-  "main": "dist/gfm-escape.cjs.js",
+  "type": "module",
+  "main": "dist/gfm-escape.cjs",
   "module": "dist/gfm-escape.esm.js",
   "browser": "dist/gfm-escape.umd.js",
   "scripts": {
-    "lint": "eslint --ext .js,.mjs .",
+    "lint": "eslint .",
+    "knip": "knip",
     "prebuild": "npm run lint",
     "build": "rollup -c",
-    "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
+    "typecheck": "tsc -p src && tsc -p .",
+    "generate": "node tools/scripts/build-alpha-entity-references.ts && node tools/scripts/build-cmark-unicode.ts",
     "pretest": "npm run build",
-    "test": "jasmine --config=test/jasmine.json && npm run test:es5",
-    "test:es5": "eslint --no-eslintrc --no-ignore --parser-options=ecmaVersion:5 dist/gfm-escape.cjs.js dist/gfm-escape.umd.js",
-    "test:diff": "npm run build && node test/differential/index.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:diff": "npm run build && node test/differential/index.ts",
     "prepublishOnly": "npm test",
-    "bench": "npm run build && node bench/index.js"
+    "bench": "npm run build && node bench/index.ts"
   },
   "repository": {
     "type": "git",
@@ -25,32 +28,36 @@
     "union-replacer": "^2.3.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/preset-env": "^7.29.7",
-    "@rollup/plugin-babel": "^7.1.0",
+    "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.0.3",
     "@rollup/plugin-node-resolve": "^16.0.3",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@types/jsdom": "^28.0.3",
+    "@types/jsesc": "^3.0.3",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
     "cmark-gfm": "^0.9.0",
-    "diff": "^9.0.0",
-    "eslint": "^8.57.1",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.32.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-es-x": "^10.1.0",
+    "eslint-plugin-import-x": "^4.20.3",
+    "eslint-plugin-regexp": "^3.3.3",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "fast-check": "^4.11.0",
     "gfm-escape-baseline": "npm:gfm-escape@0.2.0",
-    "jasmine": "^7.0.0",
+    "globals": "^17.15.0",
+    "jiti": "^2.7.0",
     "jsdom": "^29.1.1",
     "jsesc": "^3.1.0",
-    "rollup": "^4.63.0"
+    "knip": "^6.56.2",
+    "rollup": "^4.63.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "cmark-gfm": {
       "node-addon-api": "^7.1.1"
-    },
-    "file-entry-cache": {
-      "flat-cache": "^4.0.1"
-    },
-    "jasmine": {
-      "glob": "^14.0.6"
     }
   },
   "keywords": [

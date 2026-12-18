@@ -3,27 +3,35 @@
  * triggers and a run that collects the output and waits with pending
  * tokens until the end of the paragraph.
  *
- * Skeleton: not wired into GfmEscape yet. Extended autolinks are a placeholder.
+ * Not wired into GfmEscape yet.
  */
 import UnionReplacer from 'union-replacer';
 import { backtickRun, codeSpanPairs } from './constructions/codeSpan.ts';
 import { emphasisRun } from './constructions/emphasis.ts';
-import { autolinkStart, tablePipe, tildeRun } from './constructions/gfm.ts';
+import { urlAutolink, wwwAutolink } from './constructions/autolink.ts';
+import { tablePipe, tildeRun } from './constructions/gfm.ts';
 import { backslash, characterReference, inlineCharacter } from './constructions/inline.ts';
+import { bracketPairs, linkBracket } from './constructions/link.ts';
 import {
-  blockStartFirstCharacters, blockStartPattern, hardLineBreakBefore, lineEnding, neutralizeBlockStart,
+  blockStartFirstCharacters,
+  blockStartPattern,
+  hardLineBreakBefore,
+  lineEnding,
+  neutralizeBlockStart,
 } from './constructions/lineStart.ts';
 import {
-  resolveOptions, type EscapeContext, type ResolvedOptions, type TextOptions,
+  resolveOptions,
+  type EscapeContext,
+  type ResolvedOptions,
+  type TextOptions,
 } from './options.ts';
-import { Run, type PairedConstruction } from './Run.ts';
+import { Run, type RunSyntax } from './Run.ts';
 import type { Trigger } from './Trigger.ts';
 
-const PAIRED: readonly PairedConstruction[] = [codeSpanPairs];
-
-function atEnd(run: Run): string {
-  return hardLineBreakBefore(run, run.input.length);
-}
+const TEXT_SYNTAX: RunSyntax = {
+  paired: [codeSpanPairs, bracketPairs],
+  atEnd: (run) => hardLineBreakBefore(run, run.input.length),
+};
 
 const SPACE = 0x20;
 
@@ -45,6 +53,7 @@ export class TextEscaper {
       backslash,
       characterReference,
       inlineCharacter,
+      linkBracket,
       backtickRun,
       emphasisRun,
     ];
@@ -55,7 +64,7 @@ export class TextEscaper {
       triggers.push(tablePipe);
     }
     if (options.extAutolink) {
-      triggers.push(autolinkStart);
+      triggers.push(urlAutolink, wwwAutolink);
     }
     this.pretest = new RegExp(`[${triggers.map((t) => t.first).join('')}]`);
     this.replacer = new UnionReplacer(triggers.map((t) => [t.pattern, t.recognize, true]), 'g');
@@ -81,7 +90,7 @@ export class TextEscaper {
         return input;
       }
     }
-    const run = new Run(input, this.options, context, PAIRED, atEnd);
+    const run = new Run(input, this.options, context, TEXT_SYNTAX);
     if (marker !== '') {
       run.write(marker);
     }
