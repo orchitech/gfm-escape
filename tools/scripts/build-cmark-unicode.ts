@@ -1,6 +1,6 @@
-const jsesc = require('jsesc');
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import jsesc from 'jsesc';
 
 // cmark-gfm decides what is whitespace and punctuation by its own tables,
 // which differ from the Unicode properties in JavaScript. Generate the
@@ -8,20 +8,24 @@ const path = require('path');
 const CMARK_GFM_TAG = '0.29.0.gfm.14';
 const UTF8_C_URL = `https://raw.githubusercontent.com/github/cmark-gfm/${CMARK_GFM_TAG}/src/utf8.c`;
 
-const outputName = path.basename(__filename, '.cjs').replace(/^build-/, '');
+const outputName = path.basename(import.meta.filename, '.ts').replace(/^build-/, '');
 
-const writeTo = (name, contents) => {
-  const file = path.join(__dirname, '..', 'output', `${name}.js`);
+const writeTo = (name: string, contents: string): void => {
+  const file = path.join(import.meta.dirname, '..', 'output', `${name}.js`);
   fs.writeFileSync(file, contents);
 };
 
+/** Code points from..to, inclusive. */
+type Range = [from: number, to: number];
+
 // ASCII punctuation as tested by cmark_ispunct()
-const ASCII_PUNCT = [[0x21, 0x2F], [0x3A, 0x40], [0x5B, 0x60], [0x7B, 0x7E]];
+const ASCII_PUNCT: Range[] = [[0x21, 0x2F], [0x3A, 0x40], [0x5B, 0x60], [0x7B, 0x7E]];
 
 // The terms a cmark_utf8proc_is_*() function consists of, joined by `||`.
-const TERM_PARSERS = [
-  [/^uc == (\d+)$/, (m) => [[+m[1], +m[1]]]],
-  [/^\(uc >= (\d+) && uc <= (\d+)\)$/, (m) => [[+m[1], +m[2]]]],
+// Each parser gets the numbers the term contains.
+const TERM_PARSERS: [RegExp, (numbers: number[]) => Range[]][] = [
+  [/^uc == (\d+)$/, ([cp = NaN]) => [[cp, cp]]],
+  [/^\(uc >= (\d+) && uc <= (\d+)\)$/, ([from = NaN, to = NaN]) => [[from, to]]],
   [/^\(uc < 128 && cmark_ispunct\(\(char\)uc\)\)$/, () => ASCII_PUNCT],
 ];
 
@@ -30,43 +34,43 @@ const TERM_PARSERS = [
  * Fails on any expression it does not know, so that a changed source
  * cannot go unnoticed.
  */
-const parseRanges = (source, fnName) => {
-  const fnMatch = source.match(new RegExp(`int ${fnName}\\(int32_t uc\\) \\{\\s*return \\(([^;]*)\\);\\s*\\}`));
-  if (!fnMatch) {
+const parseRanges = (source: string, fnName: string): Range[] => {
+  const fnMatch = new RegExp(`int ${fnName}\\(int32_t uc\\) \\{\\s*return \\(([^;]*)\\);\\s*\\}`).exec(source);
+  if (fnMatch?.[1] === undefined) {
     throw new Error(`Cannot find ${fnName}() in utf8.c`);
   }
   return fnMatch[1].split('||').map((term) => term.trim()).flatMap((term) => {
-    const parser = TERM_PARSERS.find(([re]) => re.test(term));
-    if (!parser) {
-      throw new Error(`Unexpected term in ${fnName}(): ${term}`);
+    for (const [re, toRanges] of TERM_PARSERS) {
+      const match = re.exec(term);
+      if (match) return toRanges(match.slice(1).map(Number));
     }
-    const [re, toRanges] = parser;
-    return toRanges(term.match(re));
+    throw new Error(`Unexpected term in ${fnName}(): ${term}`);
   });
 };
 
 // Sorted, merged ranges.
-const normalizeRanges = (ranges) => ranges
-  .slice()
-  .sort((a, b) => a[0] - b[0])
-  .reduce((acc, [from, to]) => {
-    const last = acc[acc.length - 1];
+const normalizeRanges = (ranges: readonly Range[]): Range[] => {
+  const result: Range[] = [];
+  for (const [from, to] of ranges.toSorted((a, b) => a[0] - b[0])) {
+    const last = result.at(-1);
     if (last && from <= last[1] + 1) {
       last[1] = Math.max(last[1], to);
     } else {
-      acc.push([from, to]);
+      result.push([from, to]);
     }
-    return acc;
-  }, []);
-
-const CONTROL_ESCAPES = {
-  9: '\\t', 10: '\\n', 12: '\\f', 13: '\\r',
+  }
+  return result;
 };
 
+const CONTROL_ESCAPES = new Map([
+  [9, '\\t'], [10, '\\n'], [12, '\\f'], [13, '\\r'],
+]);
+
 // A code point as a regex character class member.
-const classChar = (cp) => {
-  if (CONTROL_ESCAPES[cp]) {
-    return CONTROL_ESCAPES[cp];
+const classChar = (cp: number): string => {
+  const escape = CONTROL_ESCAPES.get(cp);
+  if (escape) {
+    return escape;
   }
   if (cp < 0x20 || cp === 0x7F) {
     throw new Error(`Unexpected control character ${cp}`);
@@ -79,7 +83,7 @@ const classChar = (cp) => {
  * Character class contents for the ranges. Without the regex `u` flag, a
  * class cannot contain code points above U+FFFF, so they are left out.
  */
-const classContents = (ranges) => {
+const classContents = (ranges: readonly Range[]): { contents: string; omitted: number } => {
   let omitted = 0;
   const contents = ranges.map(([from, to]) => {
     if (from > 0xFFFF) {
@@ -99,28 +103,28 @@ const classContents = (ranges) => {
   return { contents, omitted };
 };
 
-const property = (name, fnName, source) => {
+const property = (name: string, fnName: string, source: string): string => {
   const { contents, omitted } = classContents(normalizeRanges(parseRanges(source, fnName)));
   const note = omitted ? `, without ${omitted} code points above U+FFFF` : '';
   return `  // ${fnName}()${note}\n  ${name}: ${jsesc(contents, { quotes: 'single', wrap: true })},\n`;
 };
 
-const processSource = (source) => {
-  const out = '// Generated by tools/scripts/build-cmark-unicode.cjs from\n'
+const processSource = (source: string): void => {
+  const out = '// Generated by tools/scripts/build-cmark-unicode.ts from\n'
     + `// ${UTF8_C_URL}\n`
     + 'export default {\n'
-    + `${property('space', 'cmark_utf8proc_is_space', source)}`
-    + `${property('punct', 'cmark_utf8proc_is_punctuation', source)}`
+    + property('space', 'cmark_utf8proc_is_space', source)
+    + property('punct', 'cmark_utf8proc_is_punctuation', source)
     + '};\n';
   writeTo(outputName, out);
 };
 
-const loadSource = async (url) => {
+const loadSource = async (url: string): Promise<string> => {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Cannot load ${url} (status=${response.status} ${response.statusText})`);
   }
-  return response.text();
+  return await response.text();
 };
 
-loadSource(UTF8_C_URL).then(processSource);
+processSource(await loadSource(UTF8_C_URL));

@@ -340,7 +340,7 @@ npm run bench      # compares speed and output of the local build with a release
 The specs and the differential test render with the npm package `cmark-gfm`,
 which bundles cmark-gfm 0.29.0.gfm.0. To render with another cmark-gfm
 executable, e.g. a current release, set `CMARK_GFM_BIN` to its path.
-See `test/differential/index.cjs` and `bench/index.cjs` for their options,
+See `test/differential/index.cjs` and `bench/index.ts` for their options,
 e.g. comparing other builds.
 
 ## TODO

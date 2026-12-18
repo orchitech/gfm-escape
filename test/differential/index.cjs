@@ -36,7 +36,7 @@ const CmarkRender = require('../behavior/CmarkRender.cjs');
 const { backtranslation, backtranslationFailures } = require('../behavior/backtranslation.cjs');
 const {
   BASELINE, LOCAL_BUILD, parseArgs, last, loadBuild,
-} = require('../../tools/builds.cjs');
+} = require('../../tools/builds.ts');
 const specInputs = require('./specInputs.cjs');
 const { groups, generate } = require('./inputs.cjs');
 

@@ -96,6 +96,8 @@ export default defineConfig(
       'import-x/no-extraneous-dependencies': ['error', { packageDir: import.meta.dirname }],
       // Regexes: super-linear matching was the main class of bugs (B11).
       'regexp/no-super-linear-move': 'error',
+      // Data tables pack several short items per line.
+      '@stylistic/list-style': ['error', { overrides: { ArrayExpression: 'off' } }],
       '@stylistic/max-len': ['error', {
         code: 100,
         ignoreUrls: true,

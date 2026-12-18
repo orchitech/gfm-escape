@@ -13,31 +13,42 @@
 // A case has a list of inputs, each escaped with escaper.escape(input, context)
 // by one escaper built from opts and syntax (a GfmEscape.Syntax member name).
 
-const corpus = require('./corpus.cjs');
+import type { EscapeOptions, GfmContext, SyntaxName } from '../tools/builds.ts';
+import * as corpus from './corpus.ts';
 
-const GFM = { strikethrough: { optimizeForDoubleTilde: true }, extAutolink: true, table: true };
+export interface Case {
+  group: string;
+  name: string;
+  description: string;
+  inputs: readonly string[];
+  opts: EscapeOptions;
+  syntax: SyntaxName;
+  context: GfmContext;
+}
+
+export const GFM: EscapeOptions = {
+  strikethrough: { optimizeForDoubleTilde: true },
+  extAutolink: true,
+  table: true,
+};
 const N = 10000;
 
-function text(group, name, description, inputs, opts = GFM, context = {}) {
-  return {
-    group, name, description, inputs, opts, syntax: 'text', context,
-  };
+function text(group: string, name: string, description: string, inputs: readonly string[]): Case {
+  return { group, name, description, inputs, opts: GFM, syntax: 'text', context: {} };
 }
 
-function syntax(name, description, inputs) {
-  return {
-    group: 'syntaxes', name, description, inputs, opts: GFM, syntax: name, context: {},
-  };
+function syntax(name: SyntaxName, description: string, inputs: readonly string[]): Case {
+  return { group: 'syntaxes', name, description, inputs, opts: GFM, syntax: name, context: {} };
 }
 
-const cases = [
+export const cases: Case[] = [
   text('typical', 'nodes', 'text nodes of 1-8 words, as Turndown escapes them', corpus.nodes),
-  text('typical', 'nodes-cm', 'the same without GFM extensions', corpus.nodes, {}),
+  { ...text('typical', 'nodes-cm', 'the same without GFM extensions', corpus.nodes), opts: {} },
   text('typical', 'paragraphs', 'paragraphs of 1-5 sentences', corpus.paragraphs),
   text('typical', 'document', 'the paragraphs as one plain-text document', [corpus.document]),
 
-  text('syntaxes', 'link-text', 'text nodes in link text', corpus.nodes, GFM, { inLink: true }),
-  text('syntaxes', 'table-cell', 'text nodes in a table cell', corpus.nodes, GFM, { inTable: true }),
+  { ...text('syntaxes', 'link-text', 'text nodes in link text', corpus.nodes), context: { inLink: true } },
+  { ...text('syntaxes', 'table-cell', 'text nodes in a table cell', corpus.nodes), context: { inTable: true } },
   syntax('linkDestination', 'URLs as link destinations', corpus.urls),
   syntax('linkTitle', 'sentences as link titles', corpus.titles),
   syntax('codeSpan', 'short code fragments as code spans', corpus.codeSpans),
@@ -61,5 +72,3 @@ const cases = [
     context: {},
   },
 ];
-
-module.exports = { GFM, cases };

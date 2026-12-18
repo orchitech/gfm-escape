@@ -4,7 +4,7 @@
 // Most inputs are ordinary prose, which is what gfm-escape mostly gets: only
 // a few characters need escaping (identifiers with underscores, URLs, a line
 // that starts with a number and a dot). Markdown-heavy and crafted inputs are
-// in separate cases, see cases.cjs.
+// in separate cases, see cases.ts.
 //
 // Some English sentences use typographic punctuation (’ “ ” – —), as web pages
 // often do, and all Czech ones have letters beyond Latin-1. JavaScript engines
@@ -92,44 +92,45 @@ const CS = [
   'Report za listopad ukazuje nárůst tržeb o 8 % oproti říjnu.',
 ];
 
-const CODE = [
-  [
-    'export function groupBy(items, key) {',
-    '  const groups = new Map();',
-    '  for (const item of items) {',
-    '    const k = typeof key === \'function\' ? key(item) : item[key];',
-    '    if (!groups.has(k)) groups.set(k, []);',
-    '    groups.get(k).push(item);',
-    '  }',
-    '  return groups;',
-    '}',
-    '',
-    '// usage: groupBy(users, (u) => u.role || \'guest\')',
-    'const total = prices.reduce((sum, p) => sum + p * (1 + VAT_RATE), 0);',
-    // eslint-disable-next-line no-template-curly-in-string
-    'console.log(`Total: ${total.toFixed(2)} | items: ${prices.length}`);',
-    'if (a < b && b > c) { swap(arr, i, j); }',
-  ].join('\n'),
-  [
-    '#!/bin/sh',
-    '# Back up the database and keep the last 7 dumps',
-    'set -eu',
-    'DUMP_DIR=/var/backups/db',
-    'pg_dump --format=custom "$DATABASE_URL" > "$DUMP_DIR/db_$(date +%Y%m%d).dump"',
-    'ls -t "$DUMP_DIR"/*.dump | tail -n +8 | xargs -r rm --',
-    'echo "done: $(ls "$DUMP_DIR" | wc -l) dumps" >&2',
-  ].join('\n'),
-  [
-    'def parse_row(line, sep=\';\'):',
-    '    """Split a CSV row and strip the fields."""',
-    '    fields = [f.strip() for f in line.split(sep)]',
-    '    return {name: value for name, value in zip(HEADER, fields) if value}',
-    '',
-    'print(f"{len(rows)} rows, {errors} errors")',
-    'matrix = [[0] * width for _ in range(height)]',
-    'result = a ** 2 + b ** 2  # __init__ is not called here',
-  ].join('\n'),
-];
+const JS_CODE = [
+  'export function groupBy(items, key) {',
+  '  const groups = new Map();',
+  '  for (const item of items) {',
+  '    const k = typeof key === \'function\' ? key(item) : item[key];',
+  '    if (!groups.has(k)) groups.set(k, []);',
+  '    groups.get(k).push(item);',
+  '  }',
+  '  return groups;',
+  '}',
+  '',
+  '// usage: groupBy(users, (u) => u.role || \'guest\')',
+  'const total = prices.reduce((sum, p) => sum + p * (1 + VAT_RATE), 0);',
+  'console.log(`Total: ${total.toFixed(2)} | items: ${prices.length}`);',
+  'if (a < b && b > c) { swap(arr, i, j); }',
+].join('\n');
+
+const SHELL_CODE = [
+  '#!/bin/sh',
+  '# Back up the database and keep the last 7 dumps',
+  'set -eu',
+  'DUMP_DIR=/var/backups/db',
+  'pg_dump --format=custom "$DATABASE_URL" > "$DUMP_DIR/db_$(date +%Y%m%d).dump"',
+  'ls -t "$DUMP_DIR"/*.dump | tail -n +8 | xargs -r rm --',
+  'echo "done: $(ls "$DUMP_DIR" | wc -l) dumps" >&2',
+].join('\n');
+
+const PYTHON_CODE = [
+  'def parse_row(line, sep=\';\'):',
+  '    """Split a CSV row and strip the fields."""',
+  '    fields = [f.strip() for f in line.split(sep)]',
+  '    return {name: value for name, value in zip(HEADER, fields) if value}',
+  '',
+  'print(f"{len(rows)} rows, {errors} errors")',
+  'matrix = [[0] * width for _ in range(height)]',
+  'result = a ** 2 + b ** 2  # __init__ is not called here',
+].join('\n');
+
+const CODE = [JS_CODE, SHELL_CODE, PYTHON_CODE];
 
 const CODE_SPANS = [
   'npm install', 'user_id', 'a * b', 'items[0]', '<div>', 'git commit -m "fix"',
@@ -151,7 +152,9 @@ const QUERIES = ['', '', '', '?q=markdown&page=2', '?id=42', '?utm_source=newsle
 const FRAGMENTS = ['', '', '', '#install', '#section-2'];
 
 // Park-Miller generator: random(seed) returns next(n), an integer in 0..n-1.
-function random(seed) {
+type Next = (n: number) => number;
+
+function random(seed: number): Next {
   let state = seed;
   return function next(n) {
     state = (state * 16807) % 2147483647;
@@ -159,57 +162,59 @@ function random(seed) {
   };
 }
 
-function pick(next, list) {
-  return list[next(list.length)];
+function pick<T>(next: Next, list: readonly T[]): T {
+  const item = list[next(list.length)];
+  if (item === undefined) throw new Error('Cannot pick from an empty list');
+  return item;
 }
 
-function makeParagraphs(count) {
-  const next = random(1);
-  const result = [];
-  for (let i = 0; i < count; i++) {
-    const bank = next(5) === 0 ? CS : EN;
-    const sentences = [];
-    for (let n = 1 + next(5); n > 0; n--) sentences.push(pick(next, bank));
-    result.push(sentences.join(' '));
-  }
+function repeat<T>(count: number, make: () => T): T[] {
+  const result: T[] = [];
+  for (let i = 0; i < count; i++) result.push(make());
   return result;
+}
+
+function makeParagraphs(count: number): string[] {
+  const next = random(1);
+  return repeat(count, () => {
+    const bank = next(5) === 0 ? CS : EN;
+    return repeat(1 + next(5), () => pick(next, bank)).join(' ');
+  });
 }
 
 // Cut paragraphs into runs of 1-8 words, the way inline elements split text
 // into the DOM text nodes that Turndown escapes one by one.
-function makeNodes(paragraphs) {
+function makeNodes(paragraphs: readonly string[]): string[] {
   const next = random(2);
-  const result = [];
-  paragraphs.forEach((paragraph) => {
+  const result: string[] = [];
+  for (const paragraph of paragraphs) {
     const words = paragraph.split(' ');
     for (let i = 0; i < words.length;) {
       const end = Math.min(words.length, i + 1 + next(8));
       result.push(words.slice(i, end).join(' ') + (end < words.length ? ' ' : ''));
       i = end;
     }
-  });
-  return result;
-}
-
-function makeUrls(count) {
-  const next = random(3);
-  const schemes = ['https', 'https', 'https', 'http', 'ftp'];
-  const result = [];
-  for (let i = 0; i < count; i++) {
-    let url = `${pick(next, schemes)}://${pick(next, HOSTS)}`;
-    for (let n = next(4); n > 0; n--) url += `/${pick(next, PATH_SEGMENTS)}`;
-    result.push(url + pick(next, QUERIES) + pick(next, FRAGMENTS));
   }
   return result;
 }
 
-function withoutPeriod(sentence) {
+function makeUrls(count: number): string[] {
+  const next = random(3);
+  const schemes = ['https', 'https', 'https', 'http', 'ftp'];
+  return repeat(count, () => {
+    let url = `${pick(next, schemes)}://${pick(next, HOSTS)}`;
+    for (let n = next(4); n > 0; n--) url += `/${pick(next, PATH_SEGMENTS)}`;
+    return url + pick(next, QUERIES) + pick(next, FRAGMENTS);
+  });
+}
+
+function withoutPeriod(sentence: string): string {
   return sentence.replace(/[.?]$/, '');
 }
 
 // Markdown source escaped as text, as when someone pastes Markdown into
 // a rich text editor.
-function makeMarkdown(blocks) {
+function makeMarkdown(blocks: number): string {
   const next = random(4);
   const sentence = () => pick(next, next(5) === 0 ? CS : EN);
   const marked = () => {
@@ -217,66 +222,50 @@ function makeMarkdown(blocks) {
     const i = next(words.length);
     const marks = ['*', '**', '_', '`', '~~'];
     if (next(4) === 0) {
-      words[i] = `[${words[i]}](https://example.com/${i})`;
+      words[i] = `[${words[i] ?? ''}](https://example.com/${i})`;
     } else {
       const mark = pick(next, marks);
-      words[i] = mark + words[i] + mark;
+      words[i] = mark + (words[i] ?? '') + mark;
     }
     return words.join(' ');
   };
-  const result = [];
-  for (let i = 0; i < blocks; i++) {
-    const kind = next(8);
-    if (kind === 0) {
-      result.push(`${'#'.repeat(1 + next(3))} ${withoutPeriod(sentence())}`);
-    } else if (kind === 1) {
-      const items = [];
-      for (let n = 2 + next(3); n > 0; n--) items.push(`- ${marked()}`);
-      result.push(items.join('\n'));
-    } else if (kind === 2) {
-      const items = [];
-      for (let n = 1; n <= 2 + next(3); n++) items.push(`${n}. ${sentence()}`);
-      result.push(items.join('\n'));
-    } else if (kind === 3) {
-      result.push(`> ${marked()}`);
-    } else if (kind === 4) {
-      const rows = ['| Name | Value | Note |', '| --- | ---: | :--- |'];
-      for (let n = 1 + next(4); n > 0; n--) {
-        rows.push(`| ${pick(next, CODE_SPANS)} | ${next(1000)} | ${withoutPeriod(sentence())} |`);
-      }
-      result.push(rows.join('\n'));
-    } else if (kind === 5) {
-      result.push(`\`\`\`js\n${CODE[0].split('\n').slice(0, 1 + next(6)).join('\n')}\n\`\`\``);
-    } else {
-      result.push(`${marked()} ${sentence()}`);
-    }
-  }
-  return result.join('\n\n');
+  const orderedList = () => {
+    const items = [];
+    for (let n = 1; n <= 2 + next(3); n++) items.push(`${n}. ${sentence()}`);
+    return items.join('\n');
+  };
+  const table = () => [
+    '| Name | Value | Note |',
+    '| --- | ---: | :--- |',
+    ...repeat(1 + next(4), () => `| ${pick(next, CODE_SPANS)} | ${next(1000)} | ${withoutPeriod(sentence())} |`),
+  ].join('\n');
+  // Block kinds by next(8), the rest are paragraphs
+  const kinds: (() => string)[] = [
+    () => `${'#'.repeat(1 + next(3))} ${withoutPeriod(sentence())}`,
+    () => repeat(2 + next(3), () => `- ${marked()}`).join('\n'),
+    orderedList,
+    () => `> ${marked()}`,
+    table,
+    () => `\`\`\`js\n${JS_CODE.split('\n').slice(0, 1 + next(6)).join('\n')}\n\`\`\``,
+  ];
+  return repeat(blocks, () => (kinds[next(8)] ?? (() => `${marked()} ${sentence()}`))()).join('\n\n');
 }
 
-function makeTitles(count) {
+function makeTitles(count: number): string[] {
   const next = random(5);
-  const result = [];
-  for (let i = 0; i < count; i++) result.push(pick(next, next(5) === 0 ? CS : EN));
-  return result;
+  return repeat(count, () => pick(next, next(5) === 0 ? CS : EN));
 }
 
-function makeCodeSpans(count) {
+function makeCodeSpans(count: number): string[] {
   const next = random(6);
-  const result = [];
-  for (let i = 0; i < count; i++) result.push(pick(next, CODE_SPANS));
-  return result;
+  return repeat(count, () => pick(next, CODE_SPANS));
 }
 
-const paragraphs = makeParagraphs(200);
-
-module.exports = {
-  paragraphs,
-  nodes: makeNodes(paragraphs),
-  document: paragraphs.join('\n\n'),
-  markdown: makeMarkdown(150),
-  code: CODE,
-  urls: makeUrls(300),
-  titles: makeTitles(300),
-  codeSpans: makeCodeSpans(300),
-};
+export const paragraphs = makeParagraphs(200);
+export const nodes = makeNodes(paragraphs);
+export const document = paragraphs.join('\n\n');
+export const markdown = makeMarkdown(150);
+export const code = CODE;
+export const urls = makeUrls(300);
+export const titles = makeTitles(300);
+export const codeSpans = makeCodeSpans(300);

@@ -3,7 +3,7 @@
 
 const path = require('path');
 const Jasmine = require('jasmine');
-const { LOCAL_BUILD } = require('../../tools/builds.cjs');
+const { LOCAL_BUILD } = require('../../tools/builds.ts');
 
 // Longer inputs come from the linear-time specs, they only take time here
 const MAX_LENGTH = 1000;
