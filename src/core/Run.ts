@@ -1,0 +1,179 @@
+import type { EscapeContext, ResolvedOptions } from './options.ts';
+
+/**
+ * A construction whose output depends on what else is in the inline content,
+ * such as a code span that needs a closing backtick run. Its triggers add
+ * pending tokens, which it decides once the paragraph is complete.
+ */
+export interface PairedConstruction {
+  /** Set `out` of the tokens of this construction in one paragraph. */
+  resolve(tokens: PendingToken[], run: Run): void;
+}
+
+export interface PendingToken {
+  readonly construction: PairedConstruction;
+  /** Position of the token in the input */
+  readonly start: number;
+  /** Text of the token in the input */
+  readonly text: string;
+  /** Output, set when the paragraph is resolved */
+  out: string;
+}
+
+type Part = string | PendingToken;
+
+/**
+ * State of one `escape()` call. It is the UnionReplacer builder and the `this`
+ * of the triggers: the scanner hands it the unmatched slices of the input and
+ * the triggers' output.
+ *
+ * Output goes straight to a string. Only once a trigger adds a pending token
+ * does the rest of the paragraph wait in `parts`, until a blank line or the
+ * end of the input resolves the tokens.
+ */
+export class Run {
+  readonly input: string;
+  readonly options: ResolvedOptions;
+  readonly context: EscapeContext;
+  readonly atLineStart: boolean;
+  readonly isolated: boolean;
+  private out = '';
+  // The unmatched slice before the current match, not written yet, so that
+  // a trigger can still take back its end.
+  private tailStart = 0;
+  private tailEnd = 0;
+  private parts: Part[] | null = null;
+  private tokens: PendingToken[] | null = null;
+  private readonly paired: readonly PairedConstruction[];
+  private readonly atEnd: (run: Run) => string;
+
+  constructor(
+    input: string,
+    options: ResolvedOptions,
+    context: EscapeContext,
+    paired: readonly PairedConstruction[],
+    atEnd: (run: Run) => string,
+  ) {
+    this.input = input;
+    this.options = options;
+    this.context = context;
+    this.atLineStart = context.atLineStart !== false;
+    this.isolated = context.isolated === true;
+    this.paired = paired;
+    this.atEnd = atEnd;
+  }
+
+  /** Start of the unmatched slice that ends at the current match. */
+  get unmatchedStart(): number {
+    return this.tailStart;
+  }
+
+  /** Whether `index` starts a line of the output. */
+  isLineStart(index: number): boolean {
+    if (index === 0) {
+      return this.atLineStart;
+    }
+    const c = this.input.charCodeAt(index - 1);
+    return c === 0x0a || c === 0x0d;
+  }
+
+  /**
+   * Take back the end of the unmatched slice before the current match, from
+   * `index` on. The trigger's output then has to cover it.
+   * @returns `false` if that part of the input is not pending any more
+   */
+  retract(index: number): boolean {
+    if (index < this.tailStart || index > this.tailEnd) {
+      return false;
+    }
+    this.tailEnd = index;
+    return true;
+  }
+
+  /**
+   * Write output after the unmatched text before the current match. A trigger
+   * that writes or adds a token cannot retract any more.
+   */
+  write(s: string): void {
+    this.flushTail();
+    this.append(s);
+  }
+
+  private append(s: string): void {
+    if (this.parts === null) {
+      this.out += s;
+    } else {
+      this.parts.push(s);
+    }
+  }
+
+  /** Add a token whose output is decided at the end of the paragraph. */
+  addPending(construction: PairedConstruction, start: number, text: string): void {
+    this.flushTail();
+    const token: PendingToken = { construction, start, text, out: text };
+    if (this.parts === null) {
+      this.parts = [];
+      this.tokens = [];
+    }
+    this.parts.push(token);
+    this.tokens!.push(token);
+  }
+
+  /** Resolve the pending tokens: the paragraph ends before the next output. */
+  endParagraph(): void {
+    if (this.parts === null) {
+      return;
+    }
+    this.flushTail();
+    const { parts, tokens } = this;
+    if (tokens === null) {
+      return;
+    }
+    this.paired.forEach((construction) => {
+      const own = tokens.filter((token) => token.construction === construction);
+      if (own.length > 0) {
+        construction.resolve(own, this);
+      }
+    });
+    let out = '';
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i]!;
+      out += typeof part === 'string' ? part : part.out;
+    }
+    this.parts = null;
+    this.tokens = null;
+    this.out += out;
+  }
+
+  private flushTail(): void {
+    if (this.tailEnd > this.tailStart) {
+      this.append(this.input.slice(this.tailStart, this.tailEnd));
+    }
+    this.tailStart = this.tailEnd;
+  }
+
+  // UnionReplacer.ReplacementBuilder
+
+  addSubjectSlice(_subject: string, start: number, end: number): void {
+    this.tailStart = start;
+    this.tailEnd = end;
+  }
+
+  addReplacedString(s: string): void {
+    this.flushTail();
+    if (s !== '') {
+      this.append(s);
+    }
+  }
+
+  build(): string {
+    // decided before the tail is written, which tells what was left unmatched
+    const end = this.atEnd(this);
+    this.flushTail();
+    if (end !== '') {
+      this.append(end);
+    }
+    this.endParagraph();
+    return this.out;
+  }
+}
