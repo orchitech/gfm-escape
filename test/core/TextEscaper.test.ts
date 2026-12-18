@@ -40,6 +40,13 @@ describe('TextEscaper', () => {
       expect(escape('a `b` c', {}, { isolated: true })).toBe('a \\`b\\` c');
       expect(escape('don`t', {}, { isolated: true })).toBe('don`t');
     });
+
+    it('escapes a code fence at the start of a line when isolated', () => {
+      expect(escape('```a', {}, { isolated: true })).toBe('\\`\\`\\`a');
+      expect(escape('x\n````', {}, { isolated: true })).toBe('x\n\\`\\`\\`\\`');
+      expect(escape('```a`', {}, { isolated: true })).toBe('```a`');
+      expect(escape('```a', {}, { isolated: true, atLineStart: false })).toBe('```a');
+    });
   });
 
   describe('strikethrough', () => {

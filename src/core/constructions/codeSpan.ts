@@ -6,10 +6,16 @@
  * content a run waits for the end of the paragraph: it is escaped whole when
  * another run has the same length, since the two would make a code span.
  * Escaping only some of its backticks would leave a shorter run.
+ *
+ * Three or more backticks at the start of a line open a code fence, which
+ * interrupts the paragraph, unless a backtick follows on the line.
+ * https://spec.commonmark.org/0.31.2/#fenced-code-blocks
  */
-import { escapeEach } from '../chars.ts';
+import { CR, LF, escapeEach } from '../chars.ts';
 import type { PairedConstruction, PendingToken, Run } from '../Run.ts';
 import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
+
+const BACKTICK = 0x60;
 
 export const codeSpanPairs: PairedConstruction = {
   resolve(tokens: PendingToken[]): void {
@@ -46,12 +52,29 @@ export function writeKeepingBackticks(run: Run, text: string, start: number): vo
   }
 }
 
+function opensFence(run: Run, start: number, text: string): boolean {
+  if (text.length < 3 || !run.isLineStart(start)) {
+    return false;
+  }
+  const { input } = run;
+  for (let i = start + text.length; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    if (c === LF || c === CR) {
+      return true;
+    }
+    if (c === BACKTICK) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const backtickRun: Trigger = {
   pattern: /`+/,
   first: '`',
   recognize(this: Run, m: MatchingContext): string {
     const run = matchedText(m);
-    if (!this.isolated) {
+    if (!this.isolated || opensFence(this, m.index, run)) {
       return escapeEach(run);
     }
     this.addPending(codeSpanPairs, m.index, run);
