@@ -1,5 +1,4 @@
 import { createRequire } from 'module';
-import babel from '@rollup/plugin-babel';
 import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
 
@@ -12,25 +11,6 @@ export default [
     plugins: [
       resolve(),
       commonjs(),
-      babel({
-        babelHelpers: 'bundled',
-        exclude: ['node_modules/**', 'tools/output/**'],
-        comments: false,
-        presets: [
-          [
-            '@babel/env', {
-              modules: false,
-              targets: {
-                browsers: '> 1%, IE 11, not op_mini all',
-                node: 8,
-                esmodules: false,
-              },
-              useBuiltIns: false,
-              loose: true,
-            },
-          ],
-        ],
-      }),
     ],
     output: [
       { file: pkg.main, format: 'cjs', exports: 'default' },

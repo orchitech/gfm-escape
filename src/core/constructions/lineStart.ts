@@ -19,7 +19,7 @@
  */
 import { CR, LF, SPACE, TAB } from '../chars.ts';
 import type { Run } from '../Run.ts';
-import type { MatchingContext, Trigger } from '../Trigger.ts';
+import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
 // at a line ending or the end of the input
 const LINE_END = '(?![^\\r\\n])';
@@ -72,7 +72,7 @@ const isDigit = (c: number) => c >= 0x30 && c <= 0x39;
 
 /** The escaped form of a block start matched by `blockStartPattern`. */
 export function neutralizeBlockStart(marker: string): string {
-  if (marker.indexOf('|') >= 0) {
+  if (marker.includes('|')) {
     // a delimiter row, which can also be a bullet list item: `- | -`
     return marker.replace(/\|/g, '\\|').replace(/^([ \t]*)-(?=[ \t])/, '$1\\-');
   }
@@ -117,7 +117,7 @@ export function lineEnding(blockStart: string): Trigger {
     pattern: new RegExp(`(?:\\r\\n?|\\n)(?:${blockStart})?`),
     first: '\\r\\n',
     recognize(this: Run, m: MatchingContext): string {
-      const text = m.capture(0)!;
+      const text = matchedText(m);
       const nl = text.charCodeAt(0) === CR && text.charCodeAt(1) === LF ? 2 : 1;
       const lineEnd = m.index;
       const out = hardLineBreakBefore(this, lineEnd) + text.slice(0, nl);

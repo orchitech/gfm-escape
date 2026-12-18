@@ -1,0 +1,18 @@
+{
+  // The library source: ES2015 syntax and built-ins, no Node or DOM globals,
+  // explicit types on everything a module exports. The declarations go to a
+  // cache only so that tsc checks them (isolatedDeclarations).
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2015",
+    "lib": ["ES2015"],
+    "types": [],
+    "isolatedDeclarations": true,
+    "declaration": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "rootDir": ".",
+    "outDir": "../node_modules/.cache/tsc/src"
+  },
+  "include": ["**/*.ts"]
+}

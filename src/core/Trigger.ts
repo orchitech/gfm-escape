@@ -4,6 +4,14 @@ import type { Run } from './Run.ts';
 export type MatchingContext = UnionReplacer.MatchingContext;
 
 /**
+ * The whole match. `capture(0)` is `undefined` only outside a match, and
+ * a trigger runs only on one.
+ */
+export function matchedText(m: MatchingContext): string {
+  return m.capture(0) ?? '';
+}
+
+/**
  * A pattern for the scanner and the code that decides the output for its
  * match. The code sees the whole input through the run, so the pattern only
  * has to find the place: left context is checked in the code, not with
