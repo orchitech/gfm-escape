@@ -40,7 +40,7 @@
     "fast-check": "^4.11.0",
     "gfm-escape-baseline": "npm:gfm-escape@0.2.0",
     "globals": "^17.15.0",
-    "jasmine": "^7.0.0",
+    "jasmine": "^7.1.0",
     "jiti": "^2.7.0",
     "jsdom": "^29.1.1",
     "jsesc": "^3.1.0",
@@ -51,9 +51,6 @@
   "overrides": {
     "cmark-gfm": {
       "node-addon-api": "^7.1.1"
-    },
-    "jasmine": {
-      "glob": "^14.0.6"
     }
   },
   "keywords": [
