@@ -121,6 +121,20 @@ describe('extended autolinks', () => {
         .toBe('www.a.cz/a\\|b&ast;');
     });
 
+    it('escapes an unclosed bracket before a link of an isolated input, as cmark-gfm would not autolink after it', () => {
+      expect(escape('[x www.a.cz/*y*z', OPTIONS, { isolated: true })).toBe('\\[x www.a.cz/*y*z');
+      expect(escape('[x https://a.cz/*y*z', OPTIONS, { isolated: true }))
+        .toBe('\\[x https://a.cz/*y*z');
+      expect(escape('www.a.cz/*y*z [x', OPTIONS, { isolated: true })).toBe('www.a.cz/*y*z [x');
+      expect(escape('[x www.a.cz/[y] z', OPTIONS, { isolated: true })).toBe('\\[x www.a.cz/[y] z');
+    });
+
+    it('leaves an unclosed bracket before a CommonMark autolink of an isolated input', () => {
+      const options = { extAutolink: { allowedTransformations: ['commonmark' as const] } };
+      expect(escape('[x https://a.cz/a<b', options, { isolated: true }))
+        .toBe('[x <https://a.cz/a>\\<b');
+    });
+
     it('counts backticks of a link for code spans of an isolated input', () => {
       expect(escape('`x www.a.cz/`', OPTIONS, { isolated: true })).toBe('\\`x www.a.cz/`');
       expect(escape('x www.a.cz/`', OPTIONS, { isolated: true })).toBe('x www.a.cz/`');

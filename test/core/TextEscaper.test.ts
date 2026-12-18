@@ -54,6 +54,33 @@ describe('TextEscaper', () => {
     });
   });
 
+  describe('link brackets', () => {
+    it('escapes every bracket in a fragment, as a partner may be outside', () => {
+      expect(escape('a [b')).toBe('a \\[b');
+      expect(escape('a] b')).toBe('a\\] b');
+    });
+
+    it.each([
+      ['[a](b)', '\\[a\\](b)'],
+      ['see [1] here', 'see \\[1\\] here'],
+      ['[a]: /url', '\\[a\\]: /url'],
+      ['[^1]', '\\[^1\\]'],
+      ['[a]b]', '\\[a\\]b\\]'],
+      ['[a[b]', '\\[a\\[b\\]'],
+      ['\\[a]', '\\\\\\[a\\]'],
+      ['a [b', 'a [b'],
+      ['a] b [c', 'a] b [c'],
+      ['[a\n\nb]', '[a\n\nb]'],
+    ])('escapes only a pair when isolated: %j', (input, expected) => {
+      expect(escape(input, {}, { isolated: true })).toBe(expected);
+    });
+
+    it('escapes every bracket in link text and image description, as the brackets around are partners', () => {
+      expect(escape('a [b', {}, { isolated: true, inLink: true })).toBe('a \\[b');
+      expect(escape('a ]b', {}, { isolated: true, inImage: true })).toBe('a \\]b');
+    });
+  });
+
   describe('strikethrough', () => {
     it('escapes every tilde by default', () => {
       expect(escape('~a~ ~~b~~', { strikethrough: true })).toBe('\\~a\\~ \\~\\~b\\~\\~');

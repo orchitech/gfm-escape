@@ -1,7 +1,7 @@
 /**
  * Inline constructions decided at the trigger: backslash escapes, entity and
- * numeric character references, link brackets, `<` of autolinks and raw HTML,
- * and `>`, which 0.2 escapes anywhere for block quotes.
+ * numeric character references, `<` of autolinks and raw HTML, and `>`,
+ * which 0.2 escapes anywhere for block quotes. Link brackets are in link.ts.
  */
 import { matchedText, type Trigger } from '../Trigger.ts';
 
@@ -43,14 +43,13 @@ export function encodeCharacterReferences(text: string): string {
 }
 
 /**
- * Link brackets, `<` and `>`.
- * https://spec.commonmark.org/0.31.2/#links
+ * `<` and `>`.
  * https://spec.commonmark.org/0.31.2/#autolinks
  * https://spec.commonmark.org/0.31.2/#raw-html
  * https://spec.commonmark.org/0.31.2/#block-quotes
  */
 export const inlineCharacter: Trigger = {
-  pattern: /[[\]<>]/,
-  first: '[\\]<>',
+  pattern: /[<>]/,
+  first: '<>',
   recognize: (m) => `\\${matchedText(m)}`,
 };

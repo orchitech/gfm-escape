@@ -11,6 +11,7 @@ import { emphasisRun } from './constructions/emphasis.ts';
 import { urlAutolink, wwwAutolink } from './constructions/autolink.ts';
 import { tablePipe, tildeRun } from './constructions/gfm.ts';
 import { backslash, characterReference, inlineCharacter } from './constructions/inline.ts';
+import { bracketPairs, linkBracket } from './constructions/link.ts';
 import {
   blockStartFirstCharacters,
   blockStartPattern,
@@ -28,7 +29,7 @@ import { Run, type RunSyntax } from './Run.ts';
 import type { Trigger } from './Trigger.ts';
 
 const TEXT_SYNTAX: RunSyntax = {
-  paired: [codeSpanPairs],
+  paired: [codeSpanPairs, bracketPairs],
   atEnd: (run) => hardLineBreakBefore(run, run.input.length),
 };
 
@@ -52,6 +53,7 @@ export class TextEscaper {
       backslash,
       characterReference,
       inlineCharacter,
+      linkBracket,
       backtickRun,
       emphasisRun,
     ];

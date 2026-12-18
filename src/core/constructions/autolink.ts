@@ -37,6 +37,7 @@ import type { Run } from '../Run.ts';
 import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 import { writeKeepingBackticks } from './codeSpan.ts';
 import { encodeCharacterReferences, hasCharacterReference } from './inline.ts';
+import { closeBracketsBefore } from './link.ts';
 
 type Options = Readonly<Required<ExtAutolinkOptions>>;
 
@@ -422,6 +423,15 @@ function emit(run: Run, m: MatchingContext, out: string, end: number): string {
   return text;
 }
 
+/**
+ * Write output that starts with the link as cmark-gfm finds it, which it does
+ * not after an unclosed `[`.
+ */
+function emitLink(run: Run, m: MatchingContext, out: string, end: number): string {
+  closeBracketsBefore(run, m.index);
+  return emit(run, m, out, end);
+}
+
 /** The link followed by `after`. The match starts at the link, or at `:` after the scheme. */
 function withAfter(run: Run, m: MatchingContext, link: Link, after: string): string {
   return run.input.slice(m.index, link.end) + after;
@@ -447,7 +457,7 @@ function asCommonMarkAutolink(run: Run, m: MatchingContext, link: Link): string 
 }
 
 function breakAfter(run: Run, m: MatchingContext, link: Link, opts: Options): string {
-  return emit(run, m, withAfter(run, m, link, opts.breaker), link.end);
+  return emitLink(run, m, withAfter(run, m, link, opts.breaker), link.end);
 }
 
 /** A breaker after `www.` or `://`, so that no link starts. The rest is scanned as text. */
@@ -468,7 +478,10 @@ const TRANSFORMATIONS: Readonly<Record<AutolinkTransformation, Transformation>> 
   keep: () => null,
   entities(run, m, link) {
     const encoded = entityEncodedTrail(link);
-    return encoded === null ? null : emit(run, m, withAfter(run, m, link, encoded), link.rangeEnd);
+    if (encoded === null) {
+      return null;
+    }
+    return emitLink(run, m, withAfter(run, m, link, encoded), link.rangeEnd);
   },
   commonmark: (run, m, link, opts) => (canBeCommonMarkAutolink(run, link, opts)
     ? asCommonMarkAutolink(run, m, link)
@@ -487,7 +500,7 @@ function writeLink(run: Run, m: MatchingContext, candidate: Candidate, opts: Opt
   }
   const link = splitLink(run.input, candidate);
   if (!link.wouldConfuseEntity && !trailNeedsEscape(run, link)) {
-    return emit(run, m, run.input.slice(m.index, link.rangeEnd), link.rangeEnd);
+    return emitLink(run, m, run.input.slice(m.index, link.rangeEnd), link.rangeEnd);
   }
   for (const name of opts.allowedTransformations) {
     const out = TRANSFORMATIONS[name](run, m, link, opts);
