@@ -22,7 +22,7 @@
     "url": "git+https://github.com/orchitech/gfm-escape.git"
   },
   "dependencies": {
-    "union-replacer": "^2.0.1"
+    "union-replacer": "^2.3.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
