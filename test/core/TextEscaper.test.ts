@@ -47,6 +47,11 @@ describe('TextEscaper', () => {
       expect(escape('```a`', {}, { isolated: true })).toBe('```a`');
       expect(escape('```a', {}, { isolated: true, atLineStart: false })).toBe('```a');
     });
+
+    it('escapes a single backtick when isolated if an escaped one could end its code span', () => {
+      expect(escape('a`b ``c``', {}, { isolated: true })).toBe('a\\`b \\`\\`c\\`\\`');
+      expect(escape('a`b\n```', {}, { isolated: true })).toBe('a\\`b\n\\`\\`\\`');
+    });
   });
 
   describe('strikethrough', () => {

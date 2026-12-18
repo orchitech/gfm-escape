@@ -16,7 +16,7 @@ export interface PendingToken {
   readonly start: number;
   /** Text of the token in the input */
   readonly text: string;
-  /** The token counts for its construction, but its output stays its text */
+  /** The token counts for its construction, but its output is given */
   readonly fixed: boolean;
   /** Output, set when the paragraph is resolved */
   out: string;
@@ -126,10 +126,14 @@ export class Run {
     }
   }
 
-  /** Add a token whose output is decided at the end of the paragraph. */
-  addPending(construction: PairedConstruction, start: number, text: string, fixed = false): void {
+  /**
+   * Add a token whose output is decided at the end of the paragraph.
+   * @param out output of a fixed token
+   */
+  addPending(construction: PairedConstruction, start: number, text: string, out?: string): void {
     this.flushTail();
-    const token: PendingToken = { construction, start, text, fixed, out: text };
+    const fixed = out !== undefined;
+    const token: PendingToken = { construction, start, text, fixed, out: out ?? text };
     this.pending ??= { parts: [], tokens: [] };
     this.pending.parts.push(token);
     this.pending.tokens.push(token);

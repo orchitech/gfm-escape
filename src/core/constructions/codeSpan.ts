@@ -17,18 +17,28 @@ import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
 const BACKTICK = 0x60;
 
+/* eslint-disable no-param-reassign -- resolving a token sets its output */
 export const codeSpanPairs: PairedConstruction = {
   resolve(tokens: PendingToken[]): void {
     const counts = new Map<number, number>();
     tokens.forEach(({ text }) => counts.set(text.length, (counts.get(text.length) ?? 0) + 1));
     tokens.forEach((token) => {
-      if (!token.fixed) {
-        // eslint-disable-next-line no-param-reassign
-        token.out = (counts.get(token.text.length) ?? 0) > 1 ? escapeEach(token.text) : token.text;
+      if (!token.fixed && (counts.get(token.text.length) ?? 0) > 1) {
+        token.out = escapeEach(token.text);
       }
     });
+    // An escaped backtick is a run of one in the output. A code span opened
+    // by a single backtick ends there, as backslash escapes do not work in it.
+    if (tokens.some((token) => token.out !== token.text)) {
+      tokens.forEach((token) => {
+        if (!token.fixed && token.text.length === 1) {
+          token.out = escapeEach(token.text);
+        }
+      });
+    }
   },
 };
+/* eslint-enable no-param-reassign */
 
 /**
  * Write text whose backticks stay as they are, such as a kept autolink.
@@ -44,7 +54,7 @@ export function writeKeepingBackticks(run: Run, text: string, start: number): vo
     if (m.index > written) {
       run.write(text.slice(written, m.index));
     }
-    run.addPending(codeSpanPairs, start + m.index, m[0], true);
+    run.addPending(codeSpanPairs, start + m.index, m[0], m[0]);
     written = m.index + m[0].length;
   }
   if (written < text.length) {
@@ -74,10 +84,11 @@ export const backtickRun: Trigger = {
   first: '`',
   recognize(this: Run, m: MatchingContext): string {
     const run = matchedText(m);
-    if (!this.isolated || opensFence(this, m.index, run)) {
+    if (!this.isolated) {
       return escapeEach(run);
     }
-    this.addPending(codeSpanPairs, m.index, run);
+    const fence = opensFence(this, m.index, run);
+    this.addPending(codeSpanPairs, m.index, run, fence ? escapeEach(run) : undefined);
     return '';
   },
 };
