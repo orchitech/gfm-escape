@@ -1,12 +1,12 @@
 /*
- * Performance benchmark comparing the local build (dist/gfm-escape.cjs.js) with
+ * Performance benchmark comparing the local build (dist/gfm-escape.cjs) with
  * a baseline build and optionally with other builds. The default baseline is
  * a release, installed as the `gfm-escape-baseline` dev dependency.
  * Not part of `npm test`.
  *
  *   npm run bench [-- options]
  *
- *   --baseline=<path>         baseline build: a gfm-escape checkout or a .cjs.js file
+ *   --baseline=<path>         baseline build: a gfm-escape checkout or a built .cjs file
  *   --compare=[<name>:]<path> another build to compare, can be repeated
  *   --file=<path>             add a text file as a case, can be repeated
  *   --filter=<regexp>         only run cases whose group or name matches
@@ -17,7 +17,7 @@
  * Builds are given as paths to a checkout (its package.json "main" is used) or
  * to a built file. Each must be able to require union-replacer. A build
  * resolves it from its own location, so builds inside this checkout share its
- * version: the header shows which one each build uses (see tools/builds.js).
+ * version: the header shows which one each build uses (see tools/builds.cjs).
  * To compare with a git ref instead of the release, e.g. master:
  *
  *   git worktree add ../gfm-escape-master master
@@ -31,8 +31,8 @@ const path = require('path');
 const { performance } = require('perf_hooks');
 const {
   BASELINE, LOCAL_BUILD, parseArgs, last, loadBuild,
-} = require('../tools/builds');
-const { GFM, cases: defaultCases } = require('./cases');
+} = require('../tools/builds.cjs');
+const { GFM, cases: defaultCases } = require('./cases.cjs');
 
 const MIN_SAMPLES = 5;
 const MIN_SAMPLE_TIME = 10; // ms, short runs are repeated within a sample

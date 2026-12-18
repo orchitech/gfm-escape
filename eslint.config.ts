@@ -27,20 +27,19 @@ export default defineConfig(
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [js.configs.recommended],
-    languageOptions: { globals: globals.node, sourceType: 'commonjs' },
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] },
   },
   {
-    files: ['src/**/*.js', '**/*.mjs'],
-    languageOptions: { globals: {}, sourceType: 'module' },
+    files: ['**/*.cjs'],
+    languageOptions: { globals: globals.node, sourceType: 'commonjs' },
   },
   {
     files: ['rollup.config.mjs'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['test/**/*.js'],
+    files: ['test/**/*.cjs'],
     languageOptions: { globals: { ...globals.node, ...globals.jasmine } },
   },
 
@@ -48,7 +47,7 @@ export default defineConfig(
   // code. Concise idioms (`a || b`, `&&` as a value, truthiness tests of
   // strings) are fine.
   {
-    files: ['**/*.{ts,mts}'],
+    files: ['**/*.ts'],
     extends: [
       js.configs.recommended,
       tseslint.configs.strictTypeChecked,

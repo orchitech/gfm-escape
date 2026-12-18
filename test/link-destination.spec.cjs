@@ -1,5 +1,5 @@
 const GfmEscape = require('../dist/gfm-escape.cjs');
-const describeEscapeBehavior = require('./behavior/describeEscapeBehavior');
+const describeEscapeBehavior = require('./behavior/describeEscapeBehavior.cjs');
 
 const mdEscaper = new GfmEscape(null, GfmEscape.Syntax.linkDestination);
 

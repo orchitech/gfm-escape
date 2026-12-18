@@ -1,6 +1,6 @@
-const itProducesExpectedOutput = require('./itProducesExpectedOutput');
-const itBacktranslates = require('./itBacktranslates');
-const cmarkRenderMatchers = require('./cmarkRenderMatchers');
+const itProducesExpectedOutput = require('./itProducesExpectedOutput.cjs');
+const itBacktranslates = require('./itBacktranslates.cjs');
+const cmarkRenderMatchers = require('./cmarkRenderMatchers.cjs');
 
 function describeEscapeBehavior(suite, escaper, cases) {
   describe(suite, () => {

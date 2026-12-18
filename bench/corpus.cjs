@@ -4,7 +4,7 @@
 // Most inputs are ordinary prose, which is what gfm-escape mostly gets: only
 // a few characters need escaping (identifiers with underscores, URLs, a line
 // that starts with a number and a dot). Markdown-heavy and crafted inputs are
-// in separate cases, see cases.js.
+// in separate cases, see cases.cjs.
 //
 // Some English sentences use typographic punctuation (’ “ ” – —), as web pages
 // often do, and all Czech ones have letters beyond Latin-1. JavaScript engines

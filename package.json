@@ -2,7 +2,8 @@
   "name": "gfm-escape",
   "version": "0.2.0",
   "description": "Markdown and GFM escaper for converting plaintext into escaped Markdown",
-  "main": "dist/gfm-escape.cjs.js",
+  "type": "module",
+  "main": "dist/gfm-escape.cjs",
   "module": "dist/gfm-escape.esm.js",
   "browser": "dist/gfm-escape.umd.js",
   "scripts": {
@@ -11,13 +12,13 @@
     "prebuild": "npm run lint",
     "build": "rollup -c",
     "typecheck": "tsc -p src && tsc -p .",
-    "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
+    "generate": "node tools/scripts/build-alpha-entity-references.cjs && node tools/scripts/build-cmark-unicode.cjs",
     "pretest": "npm run build",
     "test": "jasmine --config=test/jasmine.json && vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:diff": "npm run build && node test/differential/index.js",
+    "test:diff": "npm run build && node test/differential/index.cjs",
     "prepublishOnly": "npm test",
-    "bench": "npm run build && node bench/index.js"
+    "bench": "npm run build && node bench/index.cjs"
   },
   "repository": {
     "type": "git",

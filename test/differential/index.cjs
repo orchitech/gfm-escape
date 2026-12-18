@@ -5,7 +5,7 @@
  *
  *   npm run test:diff [-- options]
  *
- *   --baseline=<path>  baseline build: a gfm-escape checkout or a .cjs.js file
+ *   --baseline=<path>  baseline build: a gfm-escape checkout or a built .cjs file
  *                      (default: the gfm-escape-baseline dev dependency)
  *   --build=<path>     build to test (default: the local build)
  *   --runs=<n>         inputs generated per group before removing duplicates
@@ -16,7 +16,7 @@
  *   --strict           fail on any difference, not only on regressions
  *
  * Inputs are the escape() calls the spec suite makes (group "specs") and inputs
- * generated from strings significant in each syntax (inputs.js).
+ * generated from strings significant in each syntax (inputs.cjs).
  * A differing output falls into one of these classes:
  *
  *   regressed   only the baseline output renders back to the input
@@ -28,17 +28,17 @@
  *
  * The test fails if anything regressed. Rendering uses the npm package
  * cmark-gfm unless CMARK_GFM_BIN names a cmark-gfm executable
- * (see test/behavior/CmarkRender.js).
+ * (see test/behavior/CmarkRender.cjs).
  */
 
 const path = require('path');
-const CmarkRender = require('../behavior/CmarkRender');
-const { backtranslation, backtranslationFailures } = require('../behavior/backtranslation');
+const CmarkRender = require('../behavior/CmarkRender.cjs');
+const { backtranslation, backtranslationFailures } = require('../behavior/backtranslation.cjs');
 const {
   BASELINE, LOCAL_BUILD, parseArgs, last, loadBuild,
-} = require('../../tools/builds');
-const specInputs = require('./specInputs');
-const { groups, generate } = require('./inputs');
+} = require('../../tools/builds.cjs');
+const specInputs = require('./specInputs.cjs');
+const { groups, generate } = require('./inputs.cjs');
 
 const CLASSES = ['regressed', 'both wrong', 'improved', 'both right', 'same html', 'no oracle'];
 const MAX_SHOWN_CHARS = 120;

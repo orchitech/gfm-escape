@@ -1,11 +1,11 @@
 {
   "spec_dir": "test",
   "spec_files": [
-    "**/*[sS]pec.js",
-    "!**/*nospec.js"
+    "**/*[sS]pec.cjs",
+    "!**/*nospec.cjs"
   ],
   "helpers": [
-    "helpers/**/*.js"
+    "helpers/**/*.cjs"
   ],
   "env": {
     "stopSpecOnExpectationFailure": false,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/core/index.ts", "tools/scripts/*.js"],
-  "project": ["src/**/*.{js,ts}", "test/**/*.{js,ts}", "bench/**/*.js", "tools/**/*.js"],
-  // tools/builds.js loads the baseline release by name.
+  "entry": ["src/core/index.ts", "tools/scripts/*.cjs"],
+  "project": ["src/**/*.{js,ts}", "test/**/*.{cjs,ts}", "bench/**/*.cjs", "tools/**/*.cjs"],
+  // tools/builds.cjs loads the baseline release by name.
   "ignoreDependencies": ["gfm-escape-baseline"]
 }

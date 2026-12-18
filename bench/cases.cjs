@@ -8,12 +8,12 @@
 //             of its work here.
 // - crafted:  inputs shaped to make a regexp backtrack. Rare in real texts:
 //             escaping time must stay linear on them, but they are not
-//             a target for tuning. See also test/linear-time.spec.js.
+//             a target for tuning. See also test/linear-time.spec.cjs.
 //
 // A case has a list of inputs, each escaped with escaper.escape(input, context)
 // by one escaper built from opts and syntax (a GfmEscape.Syntax member name).
 
-const corpus = require('./corpus');
+const corpus = require('./corpus.cjs');
 
 const GFM = { strikethrough: { optimizeForDoubleTilde: true }, extAutolink: true, table: true };
 const N = 10000;

@@ -1,4 +1,4 @@
-const { contextualSyntax, backtranslation } = require('./backtranslation');
+const { contextualSyntax, backtranslation } = require('./backtranslation.cjs');
 
 /**
  * Assert that the string escapes and renders back to itself using cmark-gfm.

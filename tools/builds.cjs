@@ -6,7 +6,7 @@ const path = require('path');
 
 // The release to compare with, a dev dependency aliasing the gfm-escape package
 const BASELINE = 'gfm-escape-baseline';
-const LOCAL_BUILD = path.resolve(__dirname, '../dist/gfm-escape.cjs.js');
+const LOCAL_BUILD = path.resolve(__dirname, '../dist/gfm-escape.cjs');
 
 // --name=value or --name, all values are collected in arrays
 function parseArgs(argv) {

@@ -1,5 +1,5 @@
-const CmarkRender = require('./CmarkRender');
-const cmarkRenderMatchers = require('./cmarkRenderMatchers');
+const CmarkRender = require('./CmarkRender.cjs');
+const cmarkRenderMatchers = require('./cmarkRenderMatchers.cjs');
 const { Syntax } = require('../../dist/gfm-escape.cjs');
 
 const SOME_URL = 'https://orchi.tech';
@@ -24,7 +24,7 @@ const syntaxElements = {
 };
 
 // What the render must satisfy: [matcher name, ...expected], or with 'not'
-// in front for a negated matcher. Matchers are in cmarkRenderMatchers.js.
+// in front for a negated matcher. Matchers are in cmarkRenderMatchers.cjs.
 const syntaxChecks = {
   text: (render, input) => [
     ['toHaveSameTextContentAs', input],

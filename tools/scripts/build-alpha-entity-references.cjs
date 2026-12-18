@@ -5,7 +5,7 @@ const path = require('path');
 // https://spec.commonmark.org/0.29/#entity-references
 const ENTITIES_URL = 'https://html.spec.whatwg.org/entities.json';
 
-const outputName = path.basename(__filename, '.js').replace(/^build-/, '');
+const outputName = path.basename(__filename, '.cjs').replace(/^build-/, '');
 
 const alphaEntityName = (ent) => {
   const aplhaMatch = ent.match(/^&([a-z]+);$/i);
