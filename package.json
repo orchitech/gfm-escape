@@ -9,10 +9,11 @@
     "lint": "eslint .",
     "prebuild": "npm run lint",
     "build": "rollup -c",
-    "typecheck": "tsc -p src",
+    "typecheck": "tsc -p src && tsc -p .",
     "generate": "node tools/scripts/build-alpha-entity-references.js && node tools/scripts/build-cmark-unicode.js",
     "pretest": "npm run build",
-    "test": "jasmine --config=test/jasmine.json",
+    "test": "jasmine --config=test/jasmine.json && vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:diff": "npm run build && node test/differential/index.js",
     "prepublishOnly": "npm test",
     "bench": "npm run build && node bench/index.js"
@@ -30,6 +31,8 @@
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
     "cmark-gfm": "^0.9.0",
     "diff": "^9.0.0",
     "eslint": "^10.17.0",
@@ -46,7 +49,8 @@
     "jsesc": "^3.1.0",
     "rollup": "^4.63.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "cmark-gfm": {

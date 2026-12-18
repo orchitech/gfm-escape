@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
+import vitest from '@vitest/eslint-plugin';
 import esX from 'eslint-plugin-es-x';
 import { importX } from 'eslint-plugin-import-x';
 import regexp from 'eslint-plugin-regexp';
@@ -119,6 +120,17 @@ export default defineConfig(
       }],
       // Syntax that TypeScript lowers to ES2015 only with helper functions.
       'no-restricted-syntax': ['error', { selector: 'ObjectPattern > RestElement', message: 'Object rest needs a helper in ES2015.' }, { selector: 'ObjectExpression > SpreadElement', message: 'Object spread needs a helper in ES2015, use Object.assign().' }, { selector: ':function[async=true]', message: 'async needs a helper in ES2015.' }, { selector: 'PrivateIdentifier', message: '#private needs WeakMap helpers in ES2015, use `private`.' }],
+    },
+  },
+
+  // Tests: a describe block is as long as its cases.
+  {
+    files: ['test/**/*.ts'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      'vitest/no-focused-tests': 'error',
+      'vitest/no-disabled-tests': 'error',
+      'max-lines-per-function': 'off',
     },
   },
 );
