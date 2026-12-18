@@ -3,12 +3,13 @@
  * triggers and a run that collects the output and waits with pending
  * tokens until the end of the paragraph.
  *
- * Skeleton: not wired into GfmEscape yet. Extended autolinks are a placeholder.
+ * Not wired into GfmEscape yet.
  */
 import UnionReplacer from 'union-replacer';
 import { backtickRun, codeSpanPairs } from './constructions/codeSpan.ts';
 import { emphasisRun } from './constructions/emphasis.ts';
-import { autolinkStart, tablePipe, tildeRun } from './constructions/gfm.ts';
+import { urlAutolink, wwwAutolink } from './constructions/autolink.ts';
+import { tablePipe, tildeRun } from './constructions/gfm.ts';
 import { backslash, characterReference, inlineCharacter } from './constructions/inline.ts';
 import {
   blockStartFirstCharacters,
@@ -61,7 +62,7 @@ export class TextEscaper {
       triggers.push(tablePipe);
     }
     if (options.extAutolink) {
-      triggers.push(autolinkStart);
+      triggers.push(urlAutolink, wwwAutolink);
     }
     this.pretest = new RegExp(`[${triggers.map((t) => t.first).join('')}]`);
     this.replacer = new UnionReplacer(triggers.map((t) => [t.pattern, t.recognize, true]), 'g');

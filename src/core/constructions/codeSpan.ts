@@ -16,11 +16,35 @@ export const codeSpanPairs: PairedConstruction = {
     const counts = new Map<number, number>();
     tokens.forEach(({ text }) => counts.set(text.length, (counts.get(text.length) ?? 0) + 1));
     tokens.forEach((token) => {
-      // eslint-disable-next-line no-param-reassign
-      token.out = (counts.get(token.text.length) ?? 0) > 1 ? escapeEach(token.text) : token.text;
+      if (!token.fixed) {
+        // eslint-disable-next-line no-param-reassign
+        token.out = (counts.get(token.text.length) ?? 0) > 1 ? escapeEach(token.text) : token.text;
+      }
     });
   },
 };
+
+/**
+ * Write text whose backticks stay as they are, such as a kept autolink.
+ * In an isolated input its backtick runs still count, so that a run of the
+ * same length elsewhere in the paragraph is escaped: before the text, it would
+ * open a code span that ends inside it.
+ * @param start position of the text in the input
+ */
+export function writeKeepingBackticks(run: Run, text: string, start: number): void {
+  const runs = /`+/g;
+  let written = 0;
+  for (let m = runs.exec(text); m !== null; m = runs.exec(text)) {
+    if (m.index > written) {
+      run.write(text.slice(written, m.index));
+    }
+    run.addPending(codeSpanPairs, start + m.index, m[0], true);
+    written = m.index + m[0].length;
+  }
+  if (written < text.length) {
+    run.write(text.slice(written));
+  }
+}
 
 export const backtickRun: Trigger = {
   pattern: /`+/,

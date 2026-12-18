@@ -16,6 +16,8 @@ export interface PendingToken {
   readonly start: number;
   /** Text of the token in the input */
   readonly text: string;
+  /** The token counts for its construction, but its output stays its text */
+  readonly fixed: boolean;
   /** Output, set when the paragraph is resolved */
   out: string;
 }
@@ -56,6 +58,8 @@ export class Run {
   // a trigger can still take back its end.
   private tailStart = 0;
   private tailEnd = 0;
+  // The input up to here is covered by output of a trigger already.
+  private consumedEnd = 0;
   private pending: PendingParagraph | null = null;
   private readonly syntax: RunSyntax;
 
@@ -96,6 +100,16 @@ export class Run {
   }
 
   /**
+   * The output of the current trigger covers the input up to `end`, which may
+   * lie past the end of its match or before it. Scanning goes on from `end`.
+   * @param m the matching context of the trigger
+   */
+  consume(m: { readonly index: number; jump(n: number): void }, end: number): void {
+    m.jump(end - m.index);
+    this.consumedEnd = end;
+  }
+
+  /**
    * Write output after the unmatched text before the current match. A trigger
    * that writes or adds a token cannot retract any more.
    */
@@ -113,9 +127,9 @@ export class Run {
   }
 
   /** Add a token whose output is decided at the end of the paragraph. */
-  addPending(construction: PairedConstruction, start: number, text: string): void {
+  addPending(construction: PairedConstruction, start: number, text: string, fixed = false): void {
     this.flushTail();
-    const token: PendingToken = { construction, start, text, out: text };
+    const token: PendingToken = { construction, start, text, fixed, out: text };
     this.pending ??= { parts: [], tokens: [] };
     this.pending.parts.push(token);
     this.pending.tokens.push(token);
@@ -152,7 +166,9 @@ export class Run {
   // UnionReplacer.ReplacementBuilder
 
   addSubjectSlice(_subject: string, start: number, end: number): void {
-    this.tailStart = start;
+    // UnionReplacer writes the input after the match up to where the trigger
+    // jumped, as if it were not matched
+    this.tailStart = Math.max(start, this.consumedEnd);
     this.tailEnd = end;
   }
 

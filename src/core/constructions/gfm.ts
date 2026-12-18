@@ -1,5 +1,6 @@
 /**
- * GFM extensions: strikethrough, table cell pipes and extended autolinks.
+ * GFM extensions: strikethrough and table cell pipes. Extended autolinks are
+ * in autolink.ts.
  */
 import { escapeEach } from '../chars.ts';
 import type { Run } from '../Run.ts';
@@ -49,17 +50,4 @@ export const tablePipe: Trigger = {
   recognize(this: Run): string {
     return this.context.inTable ? '\\|' : '|';
   },
-};
-
-/**
- * Placeholder for the extended autolink construction: it finds the starts
- * where 0.2 looks for a URL (the scheme is checked backwards from `:`) and
- * changes nothing yet. It is here so that the scanner pays for these
- * triggers in the benchmark.
- * https://github.github.com/gfm/#autolinks-extension-
- */
-export const autolinkStart: Trigger = {
-  pattern: /:(?=\/\/)|www\./,
-  first: ':w',
-  recognize: (m) => matchedText(m),
 };
