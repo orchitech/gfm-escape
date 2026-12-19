@@ -1,3 +1,4 @@
+export { CmAutolinkEscaper, type CmAutolinkOptions } from './CmAutolinkEscaper.ts';
 export { CodeSpanEscaper, type CodeSpan, type CodeSpanOptions } from './CodeSpanEscaper.ts';
 export { LinkDestinationEscaper, type LinkDestinationOptions } from './LinkDestinationEscaper.ts';
 export {

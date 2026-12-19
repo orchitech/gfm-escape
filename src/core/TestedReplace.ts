@@ -14,7 +14,12 @@ export class TestedReplace {
     this.replacer = replacer;
   }
 
+  /** Whether the pattern matches the input, so that replace() may change it. */
+  matches(input: string): boolean {
+    return this.any.test(input);
+  }
+
   replace(input: string): string {
-    return this.any.test(input) ? input.replace(this.all, this.replacer) : input;
+    return this.matches(input) ? input.replace(this.all, this.replacer) : input;
   }
 }
