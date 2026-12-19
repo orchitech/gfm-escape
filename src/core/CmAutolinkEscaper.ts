@@ -23,8 +23,10 @@ const AUTOLINK = `${ENCODED}|${characterReference.pattern.source}`;
 
 // schemes 0.2 takes for an autolink, as extended autolinks do
 const AUTOLINKED_SCHEME = /^(?:https?|ftp):\/\//i;
-// adapted from the non-normative regex in the HTML5 spec
-const EMAIL_ADDRESS = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
+// Adapted from the non-normative regex in the HTML5 spec. At the start of
+// a line, `<?` and `<!` start an HTML block instead of an autolink:
+// https://spec.commonmark.org/0.31.2/#html-blocks
+const EMAIL_ADDRESS = /^(?![?!])[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
 
 /**
  * `|` is matched in a table only: cmark-gfm splits a table row at unescaped
@@ -54,7 +56,8 @@ export class CmAutolinkEscaper {
 
   /**
    * Whether the input can be an autolink: a URL with the `http`, `https`
-   * or `ftp` scheme, or an e-mail address.
+   * or `ftp` scheme, or an e-mail address that does not start with `?`
+   * or `!`.
    */
   static isEncodable(input: string): boolean {
     return AUTOLINKED_SCHEME.test(input) || EMAIL_ADDRESS.test(input);

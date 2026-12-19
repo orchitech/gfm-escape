@@ -47,6 +47,7 @@ describe('CmAutolinkEscaper', () => {
       'FTP://kernel.org',
       'joe.average@example.org',
       'joe@example',
+      'joe?!@example.org',
     ])('takes a URL with an autolinked scheme or an e-mail address: %j', (input) => {
       expect(CmAutolinkEscaper.isEncodable(input)).toBe(true);
     });
@@ -59,6 +60,13 @@ describe('CmAutolinkEscaper', () => {
       'mailto:dont-call-me-mailto@example.org',
       'joe@-example.org',
     ])('refuses anything else: %j', (input) => {
+      expect(CmAutolinkEscaper.isEncodable(input)).toBe(false);
+    });
+
+    it.each([
+      '?joe@example.org',
+      '!joe@example.org',
+    ])('refuses an e-mail address that would start an HTML block at the start of a line (B21): %j', (input) => {
       expect(CmAutolinkEscaper.isEncodable(input)).toBe(false);
     });
   });
