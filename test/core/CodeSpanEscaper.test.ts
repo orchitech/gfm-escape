@@ -46,7 +46,7 @@ describe('CodeSpanEscaper', () => {
   });
 
   it('keeps U+2028, which is no line ending in CommonMark', () => {
-    expect(escape('a b').content).toBe('a b');
+    expect(escape('a\u2028b').content).toBe('a\u2028b');
   });
 
   it('escapes pipes only in a table cell with tables on', () => {
