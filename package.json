@@ -3,14 +3,22 @@
   "version": "0.2.0",
   "description": "Markdown and GFM escaper for converting plaintext into escaped Markdown",
   "type": "module",
-  "main": "dist/gfm-escape.cjs",
-  "module": "dist/gfm-escape.esm.js",
-  "browser": "dist/gfm-escape.umd.js",
+  "main": "./dist/gfm-escape.cjs",
+  "module": "./dist/gfm-escape.mjs",
+  "types": "./dist/gfm-escape.d.cts",
+  "exports": {
+    ".": {
+      "import": "./dist/gfm-escape.mjs",
+      "require": "./dist/gfm-escape.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "scripts": {
     "lint": "eslint .",
     "knip": "knip",
     "prebuild": "npm run lint",
-    "build": "rollup -c",
+    "build": "tsdown",
     "typecheck": "tsc -p src && tsc -p .",
     "generate": "node tools/scripts/build-alpha-entity-references.ts && node tools/scripts/build-cmark-unicode.ts",
     "pretest": "npm run build",
@@ -20,6 +28,9 @@
     "prepublishOnly": "npm test",
     "bench": "npm run build && node bench/index.ts"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/orchitech/gfm-escape.git"
@@ -28,9 +39,8 @@
     "union-replacer": "^2.3.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
     "@eslint/js": "^10.0.1",
-    "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-node-resolve": "^16.0.3",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/jsdom": "^28.0.3",
     "@types/jsesc": "^3.0.3",
@@ -45,12 +55,12 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "fast-check": "^4.11.0",
     "gfm-escape-baseline": "npm:gfm-escape@0.2.0",
-    "globals": "^17.15.0",
     "jiti": "^2.7.0",
     "jsdom": "^29.1.1",
     "jsesc": "^3.1.0",
     "knip": "^6.56.2",
-    "rollup": "^4.63.0",
+    "publint": "^0.3.25",
+    "tsdown": "0.23.11",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"

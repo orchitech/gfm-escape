@@ -31,21 +31,22 @@ See below for more details.
 
 ### Installation and usage
 
-In browsers:
-```html
-<script src="https://unpkg.com/union-replacer/dist/union-replacer.umd.js"></script>
-<script src="https://unpkg.com/gfm-escape/dist/gfm-escape.umd.js"></script>
-```
-
 Using [npm](https://www.npmjs.com/):
 ```bash
 npm install gfm-escape
 ```
 
-In [Node.js](http://nodejs.org/):
+As an ES module or in CommonJS, e.g. in [Node.js](http://nodejs.org/) 18 or newer:
+```js
+import GfmEscape from 'gfm-escape';
+```
 ```js
 const GfmEscape = require('gfm-escape');
 ```
+
+The package is ES2015 and has no build for script tags: bundle it with your
+code for browsers. TypeScript types come with it, e.g. `GfmEscape.Options`,
+`GfmEscape.Context` and `GfmEscape.Metadata` for the parameters below.
 
 ### Synopsis
 
@@ -81,7 +82,7 @@ The current full options are:
   emphasisNonDelimiters: { // default true
     maxIntrawordUnderscoreRun: undefined,
   },
-  linkTitle: { // default true
+  linkTitle: { // always on
     delimiters: [ '"', '\'', '()' ],
     alwaysEscapeDelimiters: [],
   },
@@ -99,7 +100,9 @@ throws a `TypeError`. The syntaxes are:
   contain a URI scheme, which cannot be addressed by the escaper. When deciding if
   CommonMark autolink is an appropriate construct to use, we suggest to use
   the `isEncodable(input)` and `wouldBeUnaltered(input)` methods on the
-  `Syntax.cmAutolink` object.
+  `Syntax.cmAutolink` object. `isEncodable()` refuses an e-mail address that
+  starts with `?` or `!`: at the start of a line, `<?` and `<!` start an HTML
+  block instead.
 - `codeSpan`: text rendered `` `here` ``. Line endings are written as spaces,
   which is how a code span renders them.
 - `linkTitle`: text rendered `[text](destination "here")` or
@@ -117,15 +120,18 @@ In such case, the caller has a responsibility to place the output correctly in
 the generated document. I.e. to indent all the lines when the context requires
 indenting.
 
-`gfmContext`: extra contextual information to be considered. The contexts have
-no defaults, i.e. they are falsy by default. The following contexts are available:
+`gfmContext`: extra contextual information to be considered. The following
+contexts are available:
 ```js
 {
-  inLink: true, // indicates suppressing nested links
-  inImage: true, // similar to inLink for ![this image text](img.png)
-  inTable: true, // indicates extra escaping of table contents
+  inLink: true, // indicates suppressing nested links, default false
+  inImage: true, // similar to inLink for ![this image text](img.png), default false
+  inTable: true, // indicates extra escaping of table contents, default false
+  atLineStart: false, // the input does not start a line, default true
 }
 ```
+With `atLineStart: false`, a block marker at the start of the input, such as
+`#` or `-`, stays unescaped: put the output only after other text on the line.
 When escaping, `metadata` is extra input-output parameter that collects
 metadata about the actual escaping. Currently `metadata` are used for
 `codeSpan` syntax and `linkTitle` syntax.
@@ -249,6 +255,9 @@ table context.
 
 #### Escaping options: `linkTitle`
 
+A link title is always escaped. Before 0.3, `linkTitle: false` turned the
+escaping off, now it gives the defaults.
+
 Suboptions:
 - `delimiters`: array of allowed delimiter to be chosen from or a single delimiter.
   Delimiters are `"`, `'` and `()`. When more delimiters are allowed, GfmEscape picks
@@ -323,21 +332,22 @@ implementation of GFM Spec, we have found a few interesting details...
 ## Development
 
 The development toolchain requires Node.js 22.18 or newer, which runs
-TypeScript sources directly. The library is being rewritten in TypeScript
-on a new core (`src/core`). Until it replaces the old engine, Rollup bundles
-the old engine as it is, without transpiling it.
+TypeScript sources directly. `GfmEscape` (`src/GfmEscape.ts`) is built on
+the core in `src/core`, one escaper per syntax. tsdown bundles it to ES2015
+in ESM and CommonJS and checks the package with publint and attw.
 
 ```sh
 npm install        # builds the native cmark-gfm test dependency
 npm run lint       # ESLint
 npm run typecheck  # tsc on the core, the tests and the tools
 npm run knip       # unused files, exports and dependencies
+npm run build      # lints, bundles to dist/, checks the package
 npm test           # lints, builds, runs the specs and the core tests in Vitest
 npm run test:diff  # compares the output of the local build with a release
 npm run bench      # compares speed and output of the local build with a release
 ```
 
-The specs (`test/*.test.ts`) test the built old engine in `dist/`, so run
+The specs (`test/*.test.ts`) test the build in `dist/`, so run
 `npm run build` before running them with `npx vitest` alone. They check the
 output and that it renders back to the input in cmark-gfm. The specs and the
 differential test render with the npm package `cmark-gfm`,
@@ -348,5 +358,4 @@ e.g. comparing other builds.
 
 ## TODO
 
-- Minification for browsers.
 - Complete and polish implementation remarks.

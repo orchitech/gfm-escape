@@ -1,9 +1,7 @@
 /**
- * Escaper of the text syntax built on the new core: a scanner of short
- * triggers and a run that collects the output and waits with pending
- * tokens until the end of the paragraph.
- *
- * Not wired into GfmEscape yet.
+ * Escaper of the text syntax: a scanner of short triggers and a run that
+ * collects the output and waits with pending tokens until the end of the
+ * paragraph.
  */
 import UnionReplacer from 'union-replacer';
 import { backtickRun, codeSpanPairs } from './constructions/codeSpan.ts';

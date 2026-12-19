@@ -8,8 +8,6 @@
  * autolink, are percent-encoded. `&` of a character reference is written as
  * `&amp;`. Nothing makes the input a URI or an e-mail address:
  * isEncodable() tells whether it is one.
- *
- * Not wired into GfmEscape yet.
  */
 import { characterReference } from './constructions/inline.ts';
 import type { EscapeContext, TextOptions } from './options.ts';

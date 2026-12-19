@@ -45,6 +45,12 @@ describe('link title syntax', () => {
   it('encodes all line endings', () => {
     expect(mdEscaper.escape('a\r\nb\rc\n')).toBe('a&#13;&#10;b&#13;c&#10;');
   });
+  it('escapes with linkTitle: false as with the defaults', () => {
+    const metadata: EscapeMetadata = {};
+    const escaper = new GfmEscape({ linkTitle: false }, GfmEscape.Syntax.linkTitle);
+    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" \\\\');
+    expect(metadata.delimiter).toBe('\'');
+  });
 });
 
 describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [

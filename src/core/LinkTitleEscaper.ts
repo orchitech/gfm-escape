@@ -12,8 +12,6 @@
  * `\\)` as `\` and an escaped `)`, and the title runs over the `)` that
  * closes the link. A title in parentheses ends with a backslash written as
  * `&#92;` instead.
- *
- * Not wired into GfmEscape yet.
  */
 import {
   blockStartFirstCharacters,
