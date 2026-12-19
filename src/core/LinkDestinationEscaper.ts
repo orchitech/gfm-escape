@@ -14,6 +14,7 @@
  */
 import { characterReference } from './constructions/inline.ts';
 import type { EscapeContext, TextOptions } from './options.ts';
+import { TestedReplace } from './TestedReplace.ts';
 
 export type LinkDestinationOptions = Pick<TextOptions, 'table'>;
 
@@ -23,13 +24,7 @@ const ENCODED = '[\\x00-\\x1f\\x7f\\s]';
 // percent-encoded, or at the end, where the caller writes `)`
 const BACKSLASH = `\\\\(?=[!-/:-@[-\`{-~]|${ENCODED}|$)`;
 
-const ALTERNATIVES = ['[()<>]', BACKSLASH, characterReference.pattern.source, ENCODED];
-const DESTINATION = new RegExp(ALTERNATIVES.join('|'), 'g');
-const DESTINATION_IN_TABLE = new RegExp([...ALTERNATIVES, '\\|'].join('|'), 'g');
-// The first characters of all the above: most URLs have none, and a test is
-// cheaper than a replace.
-// eslint-disable-next-line no-control-regex
-const PRETEST = /[()<>\\&|\x00-\x1f\x7f\s]/;
+const DESTINATION = ['[()<>]', BACKSLASH, characterReference.pattern.source, ENCODED].join('|');
 
 /**
  * `|` is matched in a table only: cmark-gfm splits a table row at unescaped
@@ -51,6 +46,9 @@ function escapeMatch(m: string): string {
   }
 }
 
+const ESCAPE = new TestedReplace(DESTINATION, escapeMatch);
+const ESCAPE_IN_TABLE = new TestedReplace(`${DESTINATION}|\\|`, escapeMatch);
+
 export class LinkDestinationEscaper {
   private readonly table: boolean;
 
@@ -62,10 +60,6 @@ export class LinkDestinationEscaper {
     if (input.length === 0) {
       return '<>';
     }
-    if (!PRETEST.test(input)) {
-      return input;
-    }
-    const pattern = this.table && context.inTable ? DESTINATION_IN_TABLE : DESTINATION;
-    return input.replace(pattern, escapeMatch);
+    return (this.table && context.inTable ? ESCAPE_IN_TABLE : ESCAPE).replace(input);
   }
 }
