@@ -21,6 +21,14 @@ const regexpsAfterEs2015 = Object.fromEntries(
 export default defineConfig(
   globalIgnores(['dist/', 'coverage/', 'src/generated/', '.work/', 'test/mytest*', 'test/browser/']),
 
+  // The smoke test of the packed package runs on Node 18, which runs no
+  // TypeScript.
+  {
+    files: ['test/package/*.{cjs,mjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+  },
+
   // TypeScript: the rules point at design problems that show as unpleasant
   // code. Concise idioms (`a || b`, `&&` as a value, truthiness tests of
   // strings) are fine.

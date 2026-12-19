@@ -25,3 +25,36 @@ jobs:
       - run: npm run typecheck
       - run: npm run knip
       - run: npm test
+
+  # The packed package as users install it, on the oldest and the newest
+  # Node it supports. The build checks the package with publint and attw.
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 26]
+    env:
+      SMOKE_DIR: ${{ github.workspace }}/../smoke
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          mkdir "$SMOKE_DIR"
+          npm pack --pack-destination "$SMOKE_DIR"
+          cp test/package/* "$SMOKE_DIR"
+          cd "$SMOKE_DIR"
+          npm init -y
+          npm install --no-audit --no-fund ./gfm-escape-*.tgz
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+      - working-directory: ${{ env.SMOKE_DIR }}
+        run: |
+          node require.cjs
+          node import.mjs

@@ -348,7 +348,8 @@ npm run bench      # compares speed and output of the local build with a release
 ```
 
 The specs (`test/*.test.ts`) test the build in `dist/`, so run
-`npm run build` before running them with `npx vitest` alone. They check the
+`npm run build` before running them with `npx vitest` alone. CI also installs
+the packed package and runs `test/package` with it on Node.js 18 and 26. They check the
 output and that it renders back to the input in cmark-gfm. The specs and the
 differential test render with the npm package `cmark-gfm`,
 which bundles cmark-gfm 0.29.0.gfm.0. To render with another cmark-gfm
