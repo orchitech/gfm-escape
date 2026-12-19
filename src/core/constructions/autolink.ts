@@ -15,8 +15,8 @@
  * Emails need no construction of their own. cmark-gfm finds them in the text
  * left after inline parsing, so the text rules escape them as any other text.
  */
-import ALPHA_ENTITY_REFERENCES from '../../../tools/output/alpha-entity-references.js';
-import CMARK_UNICODE from '../../../tools/output/cmark-unicode.js';
+import ALPHA_ENTITY_REFERENCES from '../../generated/alpha-entity-references.ts';
+import CMARK_UNICODE from '../../generated/cmark-unicode.ts';
 import {
   BACKSLASH,
   CR,

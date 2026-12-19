@@ -19,7 +19,7 @@ const regexpsAfterEs2015 = Object.fromEntries(
 );
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/', 'tools/output/', '.work/', 'test/mytest*', 'test/browser/']),
+  globalIgnores(['dist/', 'coverage/', 'src/generated/', '.work/', 'test/mytest*', 'test/browser/']),
 
   // TypeScript: the rules point at design problems that show as unpleasant
   // code. Concise idioms (`a || b`, `&&` as a value, truthiness tests of
