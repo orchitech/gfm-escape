@@ -94,7 +94,10 @@ See below for more details.
 The predefined syntaxes are available as members of `GfmEscape.Syntax` and can
 also be given by name, e.g. `new GfmEscape({}, 'codeSpan')`. An unknown name
 throws a `TypeError`. The syntaxes are:
-- `text`: normal text, the default.
+- `text`: normal text, the default. The output may be followed by any other
+  Markdown, so an `!` at the end is escaped, as it would make an image of a link
+  after it: `Hello!` becomes `Hello\!`. So is an `&` at the end that the text
+  after it could complete to an entity reference, e.g. in `AT&`.
 - `linkDestination`: text rendered `[sometext](here)`.
 - `cmAutolink`: text rendered `<here>`. Please note that a valid CommonMark must
   contain a URI scheme, which cannot be addressed by the escaper. When deciding if

@@ -8,8 +8,18 @@ import { backtickRun, codeSpanPairs } from './constructions/codeSpan.ts';
 import { emphasisRun } from './constructions/emphasis.ts';
 import { urlAutolink, wwwAutolink } from './constructions/autolink.ts';
 import { tablePipe, tildeRun } from './constructions/gfm.ts';
-import { backslash, characterReference, inlineCharacter } from './constructions/inline.ts';
-import { bracketPairs, linkBracket } from './constructions/link.ts';
+import {
+  backslash,
+  characterReference,
+  inlineCharacter,
+  unfinishedCharacterReference,
+} from './constructions/inline.ts';
+import {
+  bracketPairs,
+  endsWithImageMarker,
+  imageMarkerAtEnd,
+  linkBracket,
+} from './constructions/link.ts';
 import {
   blockStartFirstCharacters,
   blockStartPattern,
@@ -28,7 +38,7 @@ import type { Trigger } from './Trigger.ts';
 
 const TEXT_SYNTAX: RunSyntax = {
   paired: [codeSpanPairs, bracketPairs],
-  atEnd: (run) => hardLineBreakBefore(run, run.input.length),
+  atEnd: (run) => imageMarkerAtEnd(run) || hardLineBreakBefore(run, run.input.length),
 };
 
 const SPACE = 0x20;
@@ -50,6 +60,7 @@ export class TextEscaper {
       lineEnding(blockStart),
       backslash,
       characterReference,
+      unfinishedCharacterReference,
       inlineCharacter,
       linkBracket,
       backtickRun,
@@ -80,9 +91,9 @@ export class TextEscaper {
         from = m[0].length;
       }
     }
-    // Most text nodes have nothing to escape. Two spaces at the end are the
-    // only thing that needs no trigger.
-    if (from === 0 && !this.pretest.test(input)) {
+    // Most text nodes have nothing to escape. Two spaces and `!` at the end
+    // are the only things that need no trigger.
+    if (from === 0 && !this.pretest.test(input) && !endsWithImageMarker(input)) {
       const n = input.length;
       if (n < 2 || input.charCodeAt(n - 1) !== SPACE || input.charCodeAt(n - 2) !== SPACE) {
         return input;
