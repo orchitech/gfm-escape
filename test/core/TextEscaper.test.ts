@@ -15,6 +15,7 @@ describe('TextEscaper', () => {
     ['a *b* _c_', 'a \\*b\\* \\_c\\_'],
     ['[a](b) <c>', '\\[a\\](b) \\<c\\>'],
     ['\\* &amp; &#42;', '\\\\\\* \\&amp; \\&#42;'],
+    ['&AMP; &Auml; &#X2A;', '\\&AMP; \\&Auml; \\&#X2A;'],
     ['snake_case_name', 'snake_case_name'],
     ['a\\', 'a\\\\'],
   ])('escapes inline constructs: %j', (input, expected) => {

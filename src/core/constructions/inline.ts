@@ -18,8 +18,10 @@ export const backslash: Trigger = {
 };
 
 // `&` that starts an entity or numeric character reference
-const CHARACTER_REFERENCE = /&(?=[a-z][a-z\d]*;|#\d{1,8};|#x[\da-f]{1,8};)/i;
-const CHARACTER_REFERENCES = new RegExp(CHARACTER_REFERENCE.source, 'gi');
+/* eslint-disable regexp/use-ignore-case -- UnionReplacer takes only the source of a pattern */
+const CHARACTER_REFERENCE = /&(?=[a-zA-Z][a-zA-Z\d]*;|#\d{1,8};|#[xX][\da-fA-F]{1,8};)/;
+const CHARACTER_REFERENCES = new RegExp(CHARACTER_REFERENCE.source, 'g');
+/* eslint-enable regexp/use-ignore-case */
 
 /**
  * cmark-gfm accepts up to 8 digits in numeric references, the spec 7 decimal
