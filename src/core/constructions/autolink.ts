@@ -15,8 +15,8 @@
  * Emails need no construction of their own. cmark-gfm finds them in the text
  * left after inline parsing, so the text rules escape them as any other text.
  */
-import ALPHA_ENTITY_REFERENCES from '../../../tools/output/alpha-entity-references.js';
-import CMARK_UNICODE from '../../../tools/output/cmark-unicode.js';
+import ALPHA_ENTITY_REFERENCES from '../../generated/alpha-entity-references.ts';
+import CMARK_UNICODE from '../../generated/cmark-unicode.ts';
 import {
   BACKSLASH,
   CR,
@@ -460,9 +460,13 @@ function breakAfter(run: Run, m: MatchingContext, link: Link, opts: Options): st
   return emitLink(run, m, withAfter(run, m, link, opts.breaker), link.end);
 }
 
-/** A breaker after `www.` or `://`, so that no link starts. The rest is scanned as text. */
+/**
+ * A breaker after `www` or `://`, so that no link starts. The rest is scanned
+ * as text. After `www.` it would be late: cmark-gfm looks for that in the raw
+ * text and links `www` alone.
+ */
 function breakUp(run: Run, m: MatchingContext, candidate: Candidate, opts: Options): string {
-  const startEnd = candidate.url ? candidate.domain : candidate.start + 4;
+  const startEnd = candidate.url ? candidate.domain : candidate.start + 3;
   return emit(run, m, run.input.slice(m.index, startEnd) + opts.breaker, startEnd);
 }
 

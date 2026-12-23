@@ -18,3 +18,9 @@ describeEscapeBehavior('text syntax (ext autolinks on)', mdEscaper, [
   ['&#12345678; &#x0000041;', '\\&#12345678; \\&#x0000041;'],
   ['&#123456789; &#x000000041;', '&#123456789; &#x000000041;'],
 ]);
+
+describeEscapeBehavior('text not at the start of a line', mdEscaper, [
+  [['# a\n# b', { atLineStart: false }], '# a\n\\# b'],
+  [['# a\n# b', { atLineStart: true }], '\\# a\n\\# b'],
+  [['- a', { atLineStart: false }], '- a'],
+]);

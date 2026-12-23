@@ -1,4 +1,4 @@
-// The old engine as Rollup builds it, which is what the specs test: run
+// The package as tsdown builds it, which is what the specs test: run
 // `npm run build` before running them alone (`npm test` builds first).
 
 import { createRequire } from 'node:module';

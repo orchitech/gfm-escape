@@ -61,6 +61,22 @@ export function closeBracketsBefore(run: Run, index: number): void {
   }
 }
 
+const EXCLAMATION_MARK = 0x21;
+
+/** Whether the input ends with `!`, which makes an image of a link put after it. */
+export function endsWithImageMarker(input: string): boolean {
+  return input.charCodeAt(input.length - 1) === EXCLAMATION_MARK;
+}
+
+/**
+ * Output for `!` at the end of a fragment. It stays in the trail of an
+ * extended autolink, which would take in the link after it too.
+ */
+export function imageMarkerAtEnd(run: Run): string {
+  const { input } = run;
+  return !run.isolated && endsWithImageMarker(input) && run.retract(input.length - 1) ? '\\!' : '';
+}
+
 export const linkBracket: Trigger = {
   pattern: /[[\]]/,
   first: '[\\]',

@@ -22,6 +22,50 @@ describe('TextEscaper', () => {
     expect(escape(input)).toBe(expected);
   });
 
+  describe('the end of a fragment', () => {
+    it.each([
+      ['Hello!', 'Hello\\!'],
+      ['!', '\\!'],
+      ['a!!', 'a!\\!'],
+      ['*a*!', '\\*a\\*\\!'],
+      ['# a!', '\\# a\\!'],
+      ['a\\!', 'a\\\\\\!'],
+      ['a@x.cz!', 'a@x.cz\\!'],
+    ])('escapes `!`, as a link may follow: %j', (input, expected) => {
+      expect(escape(input)).toBe(expected);
+    });
+
+    it.each([
+      ['&', '\\&'],
+      ['AT&', 'AT\\&'],
+      ['x &amp', 'x \\&amp'],
+      ['&frac12', '\\&frac12'],
+      ['&#', '\\&#'],
+      ['&#38', '\\&#38'],
+      ['&#x', '\\&#x'],
+      ['&#X2a', '\\&#X2a'],
+      ['&&', '&\\&'],
+    ])('escapes `&` that the text after it could complete: %j', (input, expected) => {
+      expect(escape(input)).toBe(expected);
+    });
+
+    it.each([
+      'Hello! ', 'a ! b', 'R&D ', 'a & b', '&12', '&a-b', '&#a', '&#123456789', '&#x123456789', '&#xg',
+    ])('leaves text that nothing after it can complete: %j', (input) => {
+      expect(escape(input)).toBe(input);
+    });
+
+    it.each(['Hello!', 'a_b!', 'AT&', 'x &amp', '&#38'])('is left alone when isolated: %j', (input) => {
+      expect(escape(input, {}, { isolated: true })).toBe(input);
+    });
+
+    it('leaves `!` after an autolink, which would take in a link that follows', () => {
+      expect(escape('www.x.cz!', { extAutolink: true })).toBe('www.x.cz!');
+      expect(escape('see https://x.cz/a_b!', { extAutolink: true })).toBe('see https://x.cz/a_b!');
+      expect(escape('https://x.cz/a<b!', { extAutolink: true })).toBe('<https://x.cz/a>\\<b\\!');
+    });
+  });
+
   describe('block starts', () => {
     it('escapes them at the start of every line', () => {
       expect(escape('# a\n> b\n- c\n1. d')).toBe('\\# a\n\\> b\n\\- c\n1\\. d');

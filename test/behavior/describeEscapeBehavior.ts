@@ -22,7 +22,7 @@ function itProducesExpectedOutput(escaper: GfmEscape, input: Input, expected: st
 /** Assert that the string escapes and renders back to itself using cmark-gfm. */
 function itBacktranslates(escaper: GfmEscape, input: Input): void {
   const [inputStr, gfmContext] = splitInput(input);
-  if (gfmContext.inTable) {
+  if (gfmContext.inTable || gfmContext.atLineStart === false) {
     // TODO: provide syntax rendering and backtranslation also for contextual escaping
     return;
   }

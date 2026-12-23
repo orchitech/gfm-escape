@@ -6,7 +6,6 @@ import { importX } from 'eslint-plugin-import-x';
 import regexp from 'eslint-plugin-regexp';
 import sonarjs from 'eslint-plugin-sonarjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 // Regex features newer than ES2015. TypeScript lowers syntax to the target,
@@ -20,19 +19,14 @@ const regexpsAfterEs2015 = Object.fromEntries(
 );
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/', 'tools/output/', '.work/', 'test/mytest*', 'test/browser/']),
+  globalIgnores(['dist/', 'coverage/', 'src/generated/', '.work/', 'test/mytest*', 'test/browser/']),
 
-  // The old engine and its Rollup config stay JavaScript until the new core
-  // replaces them. They get the recommended rules only.
+  // The smoke test of the packed package runs on Node 18, which runs no
+  // TypeScript.
   {
-    files: ['**/*.{js,mjs}'],
+    files: ['test/package/*.{cjs,mjs}'],
     extends: [js.configs.recommended],
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
-    rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] },
-  },
-  {
-    files: ['rollup.config.mjs'],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
   },
 
   // TypeScript: the rules point at design problems that show as unpleasant

@@ -40,6 +40,13 @@ describeLinearTime('linear time: ext autolinks', new GfmEscape({ extAutolink: tr
   'a www link with a long punctuation run': `www.x.com/${'.,'.repeat(N / 2)}x`,
 });
 
+describeLinearTime('linear time: text', new GfmEscape(), {
+  'a long run of ampersands': '&'.repeat(N),
+  'many unfinished entity names': '&a'.repeat(N / 2),
+  'a long unfinished entity name': `&${'a'.repeat(N)}`,
+  'a long run of exclamation marks': '!'.repeat(N),
+});
+
 describeLinearTime('linear time: tables', new GfmEscape({ table: true }), {
   'a delimiter row lookalike with long space padding': `|-:${' '.repeat(N)}x`,
   'a delimiter row lookalike with long tab padding': `|-:${'\t'.repeat(N)}x`,

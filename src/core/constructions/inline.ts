@@ -3,6 +3,7 @@
  * numeric character references, `<` of autolinks and raw HTML, and `>`,
  * which 0.2 escapes anywhere for block quotes. Link brackets are in link.ts.
  */
+import type { Run } from '../Run.ts';
 import { matchedText, type Trigger } from '../Trigger.ts';
 
 /**
@@ -21,6 +22,8 @@ export const backslash: Trigger = {
 /* eslint-disable regexp/use-ignore-case -- UnionReplacer takes only the source of a pattern */
 const CHARACTER_REFERENCE = /&(?=[a-zA-Z][a-zA-Z\d]*;|#\d{1,8};|#[xX][\da-fA-F]{1,8};)/;
 const CHARACTER_REFERENCES = new RegExp(CHARACTER_REFERENCE.source, 'g');
+// `&` that would start one if the text after the input completed it
+const UNFINISHED_CHARACTER_REFERENCE = /&(?=(?:[a-zA-Z][a-zA-Z\d]*|#(?:\d{0,8}|[xX][\da-fA-F]{0,8}))?$)/;
 /* eslint-enable regexp/use-ignore-case */
 
 /**
@@ -32,6 +35,15 @@ export const characterReference: Trigger = {
   pattern: CHARACTER_REFERENCE,
   first: '&',
   recognize: () => '\\&',
+};
+
+/** In a fragment the end of the input may be the middle of a character reference. */
+export const unfinishedCharacterReference: Trigger = {
+  pattern: UNFINISHED_CHARACTER_REFERENCE,
+  first: '&',
+  recognize(this: Run): string {
+    return this.isolated ? '&' : '\\&';
+  },
 };
 
 /** Whether the text has an `&` that starts an entity or numeric character reference. */

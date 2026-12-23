@@ -21,6 +21,9 @@ describe('unaltered CM autolink', () => {
     'xttp://orchi.tech',
     '://orchi.tech',
     'mailto:dont-call-me-mailto@example.org',
+    // `<?` and `<!` at the start of a line start an HTML block
+    '?joe@example.org',
+    '!joe@example.org',
   ].forEach((str) => {
     it(`is not possible to make autolink from '${str}'`, () => {
       expect(cmAutolink.isEncodable(str)).toBeFalsy();
