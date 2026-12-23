@@ -116,3 +116,31 @@ describeEscapeBehavior('ext url autolink without a domain', mdEscaper, [
   ['http://é', 'http://é'],
   ['http://*www.:x*', 'http://\\*www.:x&ast;'],
 ]);
+
+// cmark-gfm finds a www autolink by "www." in the raw text, so a breaker after
+// the dot leaves a link to http://www
+describeEscapeBehavior('ext autolinks broken', new GfmEscape({
+  extAutolink: { breakUrl: true, breakWww: true },
+}), [
+  ['www.example.org', 'www<!-- -->.example.org'],
+  ['see www.example.org/a_b.', 'see www<!-- -->.example.org/a_b.'],
+  ['*www.example.org,*', '\\*www<!-- -->.example.org,\\*'],
+  ['www.www.example.org', 'www<!-- -->.www.example.org'],
+  ['https://example.org', 'https://<!-- -->example.org'],
+  ['https://www.example.org', 'https://<!-- -->www.example.org'],
+]);
+
+describeEscapeBehavior('ext autolinks broken with a tag', new GfmEscape({
+  extAutolink: { breakWww: true, breaker: '<span></span>' },
+}), [
+  ['www.example.org', 'www<span></span>.example.org'],
+  ['www.example.org https://example.org', 'www<span></span>.example.org https://example.org'],
+]);
+
+describeEscapeBehavior('ext autolinks broken when their trail needs an escape', new GfmEscape({
+  extAutolink: { allowedTransformations: ['breakup'] },
+}), [
+  ['*www.example.org,*', '\\*www<!-- -->.example.org,\\*'],
+  ['*https://example.org,*', '\\*https://<!-- -->example.org,\\*'],
+  ['www.example.org', 'www.example.org'],
+]);

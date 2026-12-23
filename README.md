@@ -185,7 +185,7 @@ Suboptions:
   `https://<!-- -->orchi.tech`. Default `false`.
 - `breakWww`: if a string capable of forming extended www autolink is encountered,
   it is broken to prevent that. E.g. `www.orchi.tech` becomes
-  `www.<!-- -->orchi.tech`. Default `false`.
+  `www<!-- -->.orchi.tech`. Default `false`.
 - `breaker`: a sequence used to break extended autolinks, used both for breaking
   and terminating. Default `<!-- -->`. Please note that some Markdown renderers
   like Redcarpet do not support HTML comments - tag sequences like `<span></span>`
