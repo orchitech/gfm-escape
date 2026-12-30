@@ -91,7 +91,9 @@ export class LinkTitleEscaper {
   private readonly pattern: RegExp;
 
   constructor(opts: LinkTitleOptions = {}) {
-    const sub: LinkTitleSuboptions = typeof opts.linkTitle === 'object' ? opts.linkTitle : {};
+    const { linkTitle } = opts;
+    // JavaScript callers may give null, which is an object for typeof
+    const sub: LinkTitleSuboptions = linkTitle && typeof linkTitle === 'object' ? linkTitle : {};
     const { delimiters = DEFAULT_DELIMITERS, alwaysEscapeDelimiters = [] } = sub;
     const allowed = typeof delimiters === 'string' ? [delimiters] : delimiters;
     const preferred = allowed[0];

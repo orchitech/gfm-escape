@@ -51,6 +51,13 @@ describe('link title syntax', () => {
     expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" \\\\');
     expect(metadata.delimiter).toBe('\'');
   });
+  it('escapes with linkTitle: null as with the defaults', () => {
+    const metadata: EscapeMetadata = {};
+    const linkTitle = null as unknown as undefined;
+    const escaper = new GfmEscape({ linkTitle }, GfmEscape.Syntax.linkTitle);
+    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" \\\\');
+    expect(metadata.delimiter).toBe('\'');
+  });
 });
 
 describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
