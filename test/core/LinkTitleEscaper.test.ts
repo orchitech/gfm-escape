@@ -134,6 +134,7 @@ describe('LinkTitleEscaper', () => {
       ['a\r===', 'a&#13;\\==='],
       ['a\n> b', 'a&#10;> b'],
       ['#a\n-a', '#a&#10;-a'],
+      ['---  \n===  ', '\\---  &#10;\\===  '],
     ])('at the start and after a line ending: %j', (input, expected) => {
       expect(escape(input).content).toBe(expected);
     });

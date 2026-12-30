@@ -45,6 +45,9 @@ describeLinearTime('linear time: text', new GfmEscape(), {
   'many unfinished entity names': '&a'.repeat(N / 2),
   'a long unfinished entity name': `&${'a'.repeat(N)}`,
   'a long run of exclamation marks': '!'.repeat(N),
+  'a thematic break lookalike with long space padding': `---${' '.repeat(N)}x`,
+  'a long thematic break lookalike': `${'- '.repeat(N / 2)}x`,
+  'a setext underline lookalike with long space padding': `===${' '.repeat(N)}x`,
 });
 
 describeLinearTime('linear time: tables', new GfmEscape({ table: true }), {

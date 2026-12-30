@@ -21,14 +21,16 @@ import { CR, LF, SPACE, TAB } from '../chars.ts';
 import type { Run } from '../Run.ts';
 import { matchedText, type MatchingContext, type Trigger } from '../Trigger.ts';
 
-// at a line ending or the end of the input
-const LINE_END = '(?![^\\r\\n])';
+const SP = '[ \\t]*';
+// Before the end of the line. The spaces there are left out of the match, as
+// two of them make a hard line break.
+const LINE_END_AHEAD = `(?=${SP}(?![^\\r\\n]))`;
 const SPACE_AHEAD = '(?=\\s|$)';
 
 const THEMATIC_BREAK = ['-', '\\*', '_']
-  .map((c) => `${c}[ \\t]*(?:${c}[ \\t]*){2,}${LINE_END}`)
+  .map((c) => `${c}(?:${SP}${c}){2,}${LINE_END_AHEAD}`)
   .join('|');
-const SETEXT_EQUALS = `=+[ \\t]*${LINE_END}`;
+const SETEXT_EQUALS = `=+${LINE_END_AHEAD}`;
 const BULLET_OR_ATX = `(?:[-+*]|#{1,6})${SPACE_AHEAD}`;
 const TILDE_FENCE = '~(?=~~)';
 const ORDERED_ITEM = `\\d+[.)]${SPACE_AHEAD}`;
@@ -36,12 +38,11 @@ const ORDERED_ITEM = `\\d+[.)]${SPACE_AHEAD}`;
 // No two SP may meet: a failing match would try to split a long run of
 // spaces between them in every possible way, which takes quadratic time.
 const TABLE_DELIMITER_ROW = (() => {
-  const SP = '[ \\t]*';
   const CELL = ':?-+:?';
   const P = '[|]';
   // a delimiter row has a pipe, either leading or after the first cell
   const HAS_PIPE = `(?=[ \\t:-]*${P})`;
-  return `${HAS_PIPE}${SP}(?:${P}${SP})?${CELL}${SP}(?:${P}${SP}${CELL}${SP})*(?:${P}${SP})?${LINE_END}`;
+  return `${HAS_PIPE}${SP}(?:${P}${SP})?${CELL}(?:${SP}${P}${SP}${CELL})*(?:${SP}${P})?${LINE_END_AHEAD}`;
 })();
 
 /**

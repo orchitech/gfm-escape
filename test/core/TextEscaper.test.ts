@@ -74,6 +74,22 @@ describe('TextEscaper', () => {
     it('leaves the first line alone when the input does not start a line', () => {
       expect(escape('# a\n# b', {}, { atLineStart: false })).toBe('# a\n\\# b');
     });
+
+    it.each([
+      ['---  \na', '\\---  <!-- spaces -->\na'],
+      ['---  \r\na', '\\---  <!-- spaces -->\r\na'],
+      ['--- \t  \na', '\\--- \t  <!-- spaces -->\na'],
+      ['===  \n***  \na', '\\===  <!-- spaces -->\n\\***  <!-- spaces -->\na'],
+      ['- | -  \na', '\\- \\| -  <!-- spaces -->\na'],
+      ['a\n|-|  \nb', 'a\n\\|-\\|  <!-- spaces -->\nb'],
+      ['---  ', '\\---  <!-- spaces -->'],
+    ])('keep the two spaces after them from making a hard line break (B24): %j', (input, expected) => {
+      expect(escape(input, { table: true })).toBe(expected);
+    });
+
+    it.each(['--- ', '---\t', '---  \t', '=== \na'])('need nothing after other white space: %j', (input) => {
+      expect(escape(input)).toBe(`\\${input}`);
+    });
   });
 
   describe('code spans', () => {
