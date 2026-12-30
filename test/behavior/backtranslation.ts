@@ -18,6 +18,8 @@ import {
   hasLinkTitle,
   hasSameTextContentAs,
   hasSingleChildNode,
+  hasUrlLinks,
+  hasWwwLinks,
   not,
 } from './renderChecks.ts';
 
@@ -45,11 +47,23 @@ const constructElements: Partial<Record<Construct, string[]>> = {
   codeSpan: ['code'],
 };
 
+// Links the options ask to break must not render.
+const brokenLinkChecks = ({ extAutolink }: EscapeOptions): Check[] => {
+  const { breakUrl, breakWww } = typeof extAutolink === 'object' ? extAutolink : {};
+  return [
+    ...(breakUrl ? [not(hasUrlLinks())] : []),
+    ...(breakWww ? [not(hasWwwLinks())] : []),
+  ];
+};
+
+type ConstructChecks = (render: CmarkRender, input: string, opts: EscapeOptions) => Check[];
+
 // What the render must satisfy, see renderChecks.ts.
-const constructChecks: Record<Construct, (render: CmarkRender, input: string) => Check[]> = {
-  text: (render, input) => [
+const constructChecks: Record<Construct, ConstructChecks> = {
+  text: (render, input, opts) => [
     hasSameTextContentAs(input),
     ...(render.extAutolink ? [] : [not(hasLinks())]),
+    ...brokenLinkChecks(opts),
     hasLinkTextsSameAsDestinations(),
     hasLinkTextsFrom(input),
   ],
@@ -143,7 +157,7 @@ export function backtranslation(
   const render = new CmarkRender(constructCreators[construct](output.md, output.metadata), opts);
   const checks = [
     not(containsNonLinkElements(constructElements[construct])),
-    ...constructChecks[construct](render, input),
+    ...constructChecks[construct](render, input, opts),
   ];
   return { render, checks };
 }

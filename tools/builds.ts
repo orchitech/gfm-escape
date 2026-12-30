@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 export const BASELINE = 'gfm-escape-baseline';
 export const LOCAL_BUILD = path.resolve(import.meta.dirname, '../dist/gfm-escape.cjs');
 
-// The 0.2 API that builds of the old engine have, as far as the tests and the
+// The API of the builds, 0.2 and the local one, as far as the tests and the
 // benchmark use it. See the README for what the options do.
 
 export interface EscapeOptions {
@@ -32,6 +32,8 @@ export interface GfmContext {
   inLink?: boolean;
   inImage?: boolean;
   inTable?: boolean;
+  /** Since 0.3, 0.2 escapes as if it were `true` */
+  atLineStart?: boolean;
 }
 
 /** What escape() tells about its output, filled in by the codeSpan and linkTitle syntaxes. */

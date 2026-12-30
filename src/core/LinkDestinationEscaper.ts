@@ -9,8 +9,6 @@
  * Backslash escapes and character references work in a destination, so
  * a backslash that would escape what follows it is escaped, and so is `&`
  * of a character reference. An empty destination is written as `<>`.
- *
- * Not wired into GfmEscape yet.
  */
 import { characterReference } from './constructions/inline.ts';
 import type { EscapeContext, TextOptions } from './options.ts';

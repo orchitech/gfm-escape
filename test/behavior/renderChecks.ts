@@ -98,6 +98,21 @@ export const hasLinks = (expected?: number | readonly string[]): Check => (rende
   return result(render, pass, `render with ${expectedStr} links`);
 };
 
+const isWwwLink = (link: Element): boolean => link.textContent.startsWith('www')
+  && (link.getAttribute('href') ?? '').startsWith('http://www');
+
+/** Links cmark-gfm makes of a text that starts with `www.`. */
+export const hasWwwLinks = (): Check => (render) => {
+  const pass = links(render).some(isWwwLink);
+  return result(render, pass, `render with ${pass ? 'any' : 'some'} www links`);
+};
+
+/** Links whose text is a URL. */
+export const hasUrlLinks = (): Check => (render) => {
+  const pass = links(render).some((link) => /^(?:https?|ftp):/i.test(link.textContent));
+  return result(render, pass, `render with ${pass ? 'any' : 'some'} URL links`);
+};
+
 export const hasLinkTextsFrom = (expected: string): Check => (render) => {
   const uriDecodedInput = decodeUriComponent(expected);
   const pass = links(render).every((link) => uriDecodedInput.includes(decodeUri(link.textContent)));

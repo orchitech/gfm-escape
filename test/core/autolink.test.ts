@@ -37,7 +37,7 @@ describe('extended autolinks', () => {
 
   it('breaks links when asked to', () => {
     expect(escape('https://orchi.tech', { extAutolink: { breakUrl: true } })).toBe('https://<!-- -->orchi.tech');
-    expect(escape('www.orchi.tech', { extAutolink: { breakWww: true, breaker: '<x>' } })).toBe('www.<x>orchi.tech');
+    expect(escape('www.orchi.tech', { extAutolink: { breakWww: true, breaker: '<x>' } })).toBe('www<x>.orchi.tech');
   });
 
   describe('starts', () => {

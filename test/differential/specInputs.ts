@@ -13,7 +13,7 @@ export async function specInputs(): Promise<EscapeCall[]> {
   const calls = new Map<string, EscapeCall>();
   const vitest = await createVitest({
     root: ROOT,
-    // The specs of the old engine, not the core tests
+    // The specs of the package, not the core tests
     include: ['test/*.test.ts'],
     setupFiles: [path.join(import.meta.dirname, 'recordEscapeCalls.ts')],
     watch: false,

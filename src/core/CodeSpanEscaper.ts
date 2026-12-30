@@ -6,8 +6,6 @@
  * is. What keeps it one code span are its delimiters: a backtick string
  * longer than any backtick run in the content, and a space inside them where
  * the content would join them or lose a space at its ends.
- *
- * Not wired into GfmEscape yet.
  */
 import type { EscapeContext, TextOptions } from './options.ts';
 
