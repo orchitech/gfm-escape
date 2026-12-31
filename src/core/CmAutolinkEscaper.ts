@@ -10,10 +10,8 @@
  * isEncodable() tells whether it is one.
  */
 import { characterReference } from './constructions/inline.ts';
-import type { EscapeContext, TextOptions } from './options.ts';
+import type { EscapeContext } from './options.ts';
 import { TestedReplace } from './TestedReplace.ts';
-
-export type CmAutolinkOptions = Pick<TextOptions, 'table'>;
 
 // whitespace, ASCII control characters, `<` and `>`, percent-encoded
 const ENCODED = '[\\x00-\\x1f\\x7f<>\\s]';
@@ -46,12 +44,6 @@ const ESCAPE = new TestedReplace(AUTOLINK, escapeMatch);
 const ESCAPE_IN_TABLE = new TestedReplace(`${AUTOLINK}|\\|`, escapeMatch);
 
 export class CmAutolinkEscaper {
-  private readonly table: boolean;
-
-  constructor(opts: CmAutolinkOptions = {}) {
-    this.table = !!opts.table;
-  }
-
   /**
    * Whether the input can be an autolink: a URL with the `http`, `https`
    * or `ftp` scheme, or an e-mail address that does not start with `?`
@@ -67,6 +59,6 @@ export class CmAutolinkEscaper {
   }
 
   escape(input: string, context: EscapeContext = {}): string {
-    return (this.table && context.inTable ? ESCAPE_IN_TABLE : ESCAPE).replace(input);
+    return (context.inTable ? ESCAPE_IN_TABLE : ESCAPE).replace(input);
   }
 }

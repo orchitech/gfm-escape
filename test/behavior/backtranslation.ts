@@ -109,12 +109,12 @@ const contextualConstruct = (
   syntaxName: SyntaxName,
   gfmContext: GfmContext,
 ): Construct | null => {
-  if (syntaxName !== 'text') {
-    return syntaxName;
-  }
   if (gfmContext.inTable) {
     // TODO: support table backtranslating
     return null;
+  }
+  if (syntaxName !== 'text') {
+    return syntaxName;
   }
   if (gfmContext.inLink) {
     return 'linkText';

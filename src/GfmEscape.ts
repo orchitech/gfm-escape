@@ -41,8 +41,8 @@ interface EscapeMetadata {
 type Escape = (input: string, context: GfmContext, metadata: EscapeMetadata) => string;
 
 /** The code span as 0.2 writes it: without the one backtick the caller adds. */
-function codeSpanEscape(opts: GfmEscapeOptions): Escape {
-  const escaper = new CodeSpanEscaper(opts);
+function codeSpanEscape(): Escape {
+  const escaper = new CodeSpanEscaper();
   return (input, context, metadata) => {
     const { fence, padding, content } = escaper.escape(input, context);
     const extraBacktickString = fence.slice(1);
@@ -68,15 +68,15 @@ function createEscape(syntax: Syntax, opts: GfmEscapeOptions): Escape {
       return (input, context) => escaper.escape(input, context);
     }
     case 'linkDestination': {
-      const escaper = new LinkDestinationEscaper(opts);
+      const escaper = new LinkDestinationEscaper();
       return (input, context) => escaper.escape(input, context);
     }
     case 'cmAutolink': {
-      const escaper = new CmAutolinkEscaper(opts);
+      const escaper = new CmAutolinkEscaper();
       return (input, context) => escaper.escape(input, context);
     }
     case 'codeSpan':
-      return codeSpanEscape(opts);
+      return codeSpanEscape();
     case 'linkTitle':
       return linkTitleEscape(opts);
   }

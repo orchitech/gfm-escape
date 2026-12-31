@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CmAutolinkEscaper,
-  type CmAutolinkOptions,
-  type EscapeContext,
-} from '../../src/core/index.ts';
+import { CmAutolinkEscaper, type EscapeContext } from '../../src/core/index.ts';
 
-function escape(input: string, options: CmAutolinkOptions = {}, context: EscapeContext = {}) {
-  return new CmAutolinkEscaper(options).escape(input, context);
+function escape(input: string, context: EscapeContext = {}) {
+  return new CmAutolinkEscaper().escape(input, context);
 }
 
 describe('CmAutolinkEscaper', () => {
@@ -32,10 +28,9 @@ describe('CmAutolinkEscaper', () => {
         .toBe('http://x.cz/?a=&amp;amp;&amp;AMP;&amp;#35;&amp;#X23;&amp;frac12;&b');
     });
 
-    it('escapes pipes in a table with tables on', () => {
-      expect(escape('http://x.cz/a|b', { table: true }, { inTable: true })).toBe('http://x.cz/a\\|b');
-      expect(escape('http://x.cz/a|b', { table: true })).toBe('http://x.cz/a|b');
-      expect(escape('http://x.cz/a|b', {}, { inTable: true })).toBe('http://x.cz/a|b');
+    it('escapes pipes only in a table', () => {
+      expect(escape('http://x.cz/a|b', { inTable: true })).toBe('http://x.cz/a\\|b');
+      expect(escape('http://x.cz/a|b')).toBe('http://x.cz/a|b');
     });
   });
 

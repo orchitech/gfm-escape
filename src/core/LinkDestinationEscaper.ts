@@ -11,10 +11,8 @@
  * of a character reference. An empty destination is written as `<>`.
  */
 import { characterReference } from './constructions/inline.ts';
-import type { EscapeContext, TextOptions } from './options.ts';
+import type { EscapeContext } from './options.ts';
 import { TestedReplace } from './TestedReplace.ts';
-
-export type LinkDestinationOptions = Pick<TextOptions, 'table'>;
 
 // ASCII control characters and whitespace, percent-encoded
 const ENCODED = '[\\x00-\\x1f\\x7f\\s]';
@@ -48,16 +46,10 @@ const ESCAPE = new TestedReplace(DESTINATION, escapeMatch);
 const ESCAPE_IN_TABLE = new TestedReplace(`${DESTINATION}|\\|`, escapeMatch);
 
 export class LinkDestinationEscaper {
-  private readonly table: boolean;
-
-  constructor(opts: LinkDestinationOptions = {}) {
-    this.table = !!opts.table;
-  }
-
   escape(input: string, context: EscapeContext = {}): string {
     if (input.length === 0) {
       return '<>';
     }
-    return (this.table && context.inTable ? ESCAPE_IN_TABLE : ESCAPE).replace(input);
+    return (context.inTable ? ESCAPE_IN_TABLE : ESCAPE).replace(input);
   }
 }

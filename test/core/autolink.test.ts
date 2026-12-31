@@ -117,8 +117,7 @@ describe('extended autolinks', () => {
     });
 
     it('escapes pipes of a link in a table cell', () => {
-      expect(escape('www.a.cz/a|b*', { extAutolink: true, table: true }, { inTable: true }))
-        .toBe('www.a.cz/a\\|b&ast;');
+      expect(escape('www.a.cz/a|b*', OPTIONS, { inTable: true })).toBe('www.a.cz/a\\|b&ast;');
     });
 
     it('escapes an unclosed bracket before a link of an isolated input, as cmark-gfm would not autolink after it', () => {

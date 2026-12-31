@@ -65,12 +65,10 @@ export class TextEscaper {
       linkBracket,
       backtickRun,
       emphasisRun,
+      tablePipe,
     ];
     if (options.strikethrough) {
       triggers.push(tildeRun);
-    }
-    if (options.table) {
-      triggers.push(tablePipe);
     }
     if (options.extAutolink) {
       triggers.push(urlAutolink, wwwAutolink);

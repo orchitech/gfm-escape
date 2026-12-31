@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  LinkDestinationEscaper,
-  type EscapeContext,
-  type LinkDestinationOptions,
-} from '../../src/core/index.ts';
+import { LinkDestinationEscaper, type EscapeContext } from '../../src/core/index.ts';
 
-function escape(input: string, options: LinkDestinationOptions = {}, context: EscapeContext = {}) {
-  return new LinkDestinationEscaper(options).escape(input, context);
+function escape(input: string, context: EscapeContext = {}) {
+  return new LinkDestinationEscaper().escape(input, context);
 }
 
 describe('LinkDestinationEscaper', () => {
@@ -53,9 +49,8 @@ describe('LinkDestinationEscaper', () => {
     expect(escape('a&amp;b&AMP;c&#35;d&#X23;e&f')).toBe('a&amp;amp;b&amp;AMP;c&amp;#35;d&amp;#X23;e&f');
   });
 
-  it('escapes pipes in a table with tables on', () => {
-    expect(escape('a|b\\|c', { table: true }, { inTable: true })).toBe('a\\|b\\\\\\|c');
-    expect(escape('a|b', { table: true })).toBe('a|b');
-    expect(escape('a|b', {}, { inTable: true })).toBe('a|b');
+  it('escapes pipes only in a table', () => {
+    expect(escape('a|b\\|c', { inTable: true })).toBe('a\\|b\\\\\\|c');
+    expect(escape('a|b')).toBe('a|b');
   });
 });

@@ -129,7 +129,7 @@ contexts are available:
 {
   inLink: true, // indicates suppressing nested links, default false
   inImage: true, // similar to inLink for ![this image text](img.png), default false
-  inTable: true, // indicates extra escaping of table contents, default false
+  inTable: true, // the output goes to a table cell, so pipes are escaped, default false
   atLineStart: false, // the input does not start a line, default true
 }
 ```
@@ -252,9 +252,11 @@ Suboptions:
 
 #### Escaping options: `table`
 
-Defaults to `false`, i.e. table pipes are not escaped. If enabled, rendering of table
-delimiter rows is suppressed by escaping its pipes and all pipes are escaped when in
-table context.
+Defaults to `false`. If enabled, text that would make a table is escaped: the pipes
+of a line that looks like a table delimiter row, e.g. `---|---`.
+
+Pipes in a table cell do not depend on this option, they are escaped with
+`gfmContext.inTable`. Before 0.3, `inTable` did nothing without `table`.
 
 #### Escaping options: `linkTitle`
 

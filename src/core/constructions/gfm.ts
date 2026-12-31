@@ -41,7 +41,9 @@ export const tildeRun: Trigger = {
 };
 
 /**
- * A pipe separates table cells within a table.
+ * A pipe separates table cells within a table. The context alone tells, so
+ * a table needs no escaper of its own: the `table` option is only about
+ * text that could become a table.
  * https://github.github.com/gfm/#tables-extension-
  */
 export const tablePipe: Trigger = {
