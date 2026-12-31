@@ -69,6 +69,11 @@ describe('LinkTitleEscaper', () => {
       expect(write(escape('a "b"', { linkTitle: false }))).toBe('\'a "b"\'');
     });
 
+    it('gives the defaults for null, which the types refuse (B25)', () => {
+      const linkTitle = null as unknown as undefined;
+      expect(write(escape('a "b"', { linkTitle }))).toBe('\'a "b"\'');
+    });
+
     it('refuses an empty list', () => {
       expect(() => new LinkTitleEscaper({ linkTitle: { delimiters: [] } }))
         .toThrow(/^linkTitle\.delimiters must name at least one delimiter\.$/);
@@ -134,6 +139,7 @@ describe('LinkTitleEscaper', () => {
       ['a\r===', 'a&#13;\\==='],
       ['a\n> b', 'a&#10;> b'],
       ['#a\n-a', '#a&#10;-a'],
+      ['---  \n===  ', '\\---  &#10;\\===  '],
     ])('at the start and after a line ending: %j', (input, expected) => {
       expect(escape(input).content).toBe(expected);
     });
