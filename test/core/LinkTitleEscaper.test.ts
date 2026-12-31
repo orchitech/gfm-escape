@@ -4,6 +4,7 @@ import {
   type EscapeContext,
   type LinkTitle,
   type LinkTitleOptions,
+  type TitleDelimiter,
 } from '../../src/core/index.ts';
 
 function escape(input: string, options: LinkTitleOptions = {}, context: EscapeContext = {}) {
@@ -80,16 +81,21 @@ describe('LinkTitleEscaper', () => {
     });
   });
 
-  describe('a backslash at the end of a title in parentheses (B17)', () => {
-    it('is written as a character reference', () => {
-      // cmark-gfm reads `(a\\))` as a title `a\)` that runs over the link's `)`
-      expect(write(escape('a\\', { linkTitle: { delimiters: '()' } }))).toBe('(a&#92;)');
-      expect(write(escape('a\\\\', { linkTitle: { delimiters: '()' } }))).toBe('(a\\\\&#92;)');
+  describe('a backslash at the end of a title (B17, B27)', () => {
+    it.each<[TitleDelimiter, string, string]>([
+      ['"', '"a&#92;"', '"a\\\\&#92;"'],
+      ['\'', '\'a&#92;\'', '\'a\\\\&#92;\''],
+      ['()', '(a&#92;)', '(a\\\\&#92;)'],
+    ])('is written as a character reference in %s', (delimiters, one, two) => {
+      // cmark-gfm reads `\\"` as `\` and an escaped `"`, so the title would
+      // run up to a later `"`
+      expect(write(escape('a\\', { linkTitle: { delimiters } }))).toBe(one);
+      expect(write(escape('a\\\\', { linkTitle: { delimiters } }))).toBe(two);
     });
 
-    it('counts as one more escape when picking', () => {
-      expect(write(escape('"a" \'b\\'))).toBe('\'"a" \\\'b\\\\\'');
-      expect(write(escape('"a" \'b\' \\'))).toBe('("a" \'b\' &#92;)');
+    it('makes no difference when picking the delimiter', () => {
+      expect(write(escape('a\\'))).toBe('"a&#92;"');
+      expect(write(escape('"a" \'b\\'))).toBe('("a" \'b&#92;)');
     });
 
     it('is not at the end when a line ending follows', () => {
@@ -99,12 +105,11 @@ describe('LinkTitleEscaper', () => {
 
   describe('escapes', () => {
     it.each([
-      ['a\\', 'a\\\\'],
       ['a\\(b', 'a\\\\(b'],
       ['a\\"b', 'a\\\\\\"b'],
       ['a\\b', 'a\\b'],
       ['a\\\nb', 'a\\\\&#10;b'],
-    ])('a backslash before ASCII punctuation, a line ending or the end: %j', (input, expected) => {
+    ])('a backslash before ASCII punctuation or a line ending: %j', (input, expected) => {
       expect(escape(input, { linkTitle: { delimiters: '"' } }).content).toBe(expected);
     });
 

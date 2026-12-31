@@ -8,10 +8,10 @@
  * character references: a title spanning lines would end the link at a blank
  * line or at a line that starts a block.
  *
- * cmark-gfm takes the longest match for a title, so in `(a\\))` it reads
- * `\\)` as `\` and an escaped `)`, and the title runs over the `)` that
- * closes the link. A title in parentheses ends with a backslash written as
- * `&#92;` instead.
+ * cmark-gfm takes the longest match for a title, so in `"a\\") "b"` it reads
+ * `\\"` as `\` and an escaped `"`, and the title runs up to the next `"` in
+ * the paragraph. In `(a\\))` it runs over the `)` that closes the link. So
+ * a backslash at the end of a title is written as `&#92;`.
  */
 import {
   blockStartFirstCharacters,
@@ -56,7 +56,6 @@ const QUOTE = 0x22;
 const APOSTROPHE = 0x27;
 const LEFT_PAREN = 0x28;
 const RIGHT_PAREN = 0x29;
-const BACKSLASH = 0x5c;
 
 /** How many characters of each delimiter the input has. */
 function countDelimiters(input: string): Record<TitleDelimiter, number> {
@@ -125,8 +124,7 @@ export class LinkTitleEscaper {
 
   /**
    * The delimiter that adds the fewest escapes, the first allowed one on
-   * a tie. A delimiter always escaped adds none, parentheses add one more
-   * for a backslash at the end.
+   * a tie. A delimiter always escaped adds none.
    */
   private pick(input: string): TitleDelimiter {
     const { allowed } = this;
@@ -134,14 +132,10 @@ export class LinkTitleEscaper {
       return allowed[0];
     }
     const counts = countDelimiters(input);
-    const backslashAtEnd = input.charCodeAt(input.length - 1) === BACKSLASH ? 1 : 0;
     let best = allowed[0];
     let bestCost = Infinity;
     for (const d of allowed) {
-      let cost = this.alwaysEscaped.indexOf(d) >= 0 ? 0 : counts[d];
-      if (d === '()') {
-        cost += backslashAtEnd;
-      }
+      const cost = this.alwaysEscaped.indexOf(d) >= 0 ? 0 : counts[d];
       if (cost < bestCost) {
         best = d;
         bestCost = cost;
@@ -176,7 +170,7 @@ export class LinkTitleEscaper {
         case '&':
           return '&amp;';
         case '\\':
-          return parens && at === last ? '&#92;' : '\\\\';
+          return at === last ? '&#92;' : '\\\\';
         case '|':
           return pipes ? '\\|' : m;
         default:

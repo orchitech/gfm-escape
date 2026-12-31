@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EscapeMetadata } from '../tools/builds.ts';
 import GfmEscape from './gfmEscape.ts';
+import { CmarkRender } from './behavior/CmarkRender.ts';
 import { describeEscapeBehavior } from './behavior/describeEscapeBehavior.ts';
 
 const mdEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
@@ -48,15 +49,29 @@ describe('link title syntax', () => {
   it('escapes with linkTitle: false as with the defaults', () => {
     const metadata: EscapeMetadata = {};
     const escaper = new GfmEscape({ linkTitle: false }, GfmEscape.Syntax.linkTitle);
-    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" \\\\');
+    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" &#92;');
     expect(metadata.delimiter).toBe('\'');
   });
   it('escapes with linkTitle: null as with the defaults', () => {
     const metadata: EscapeMetadata = {};
     const linkTitle = null as unknown as undefined;
     const escaper = new GfmEscape({ linkTitle }, GfmEscape.Syntax.linkTitle);
-    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" \\\\');
+    expect(escaper.escape('a "b" \\', {}, metadata)).toBe('a "b" &#92;');
     expect(metadata.delimiter).toBe('\'');
+  });
+});
+
+describe('link title ending with a backslash, with its delimiter later in the paragraph (B27)', () => {
+  describe.each(['"', '\'', '()'])('in %s', (delimiters) => {
+    const escaper = new GfmEscape({ linkTitle: { delimiters } }, GfmEscape.Syntax.linkTitle);
+    it.each(['\\', 'a\\', 'a\\\\', 'a"\')\\'])('stays a title: %j', (title) => {
+      const metadata: EscapeMetadata = {};
+      const content = escaper.escape(title, {}, metadata);
+      const { startDelimiter = '', endDelimiter = '' } = metadata;
+      const md = `[a](/x ${startDelimiter}${content}${endDelimiter}) "b" 'c' (d) [e](/y "f")`;
+      const links = new CmarkRender(md, {}).select('.//a');
+      expect(links.map((link) => link.getAttribute('title'))).toEqual([title, 'f']);
+    });
   });
 });
 
@@ -78,7 +93,7 @@ describeEscapeBehavior('link title syntax backtranslation', mdEscaper, [
   ['a\n# b', 'a&#10;\\# b'],
   ['cool "link \'title\'"', 'cool "link \'title\'"'],
   ['&amp; is &lt;', '&amp;amp; is &amp;lt;'],
-  ['a\\', 'a\\\\'],
+  ['a\\', 'a&#92;'],
   ['a\\(b', 'a\\\\(b'],
   ['a\\"b', 'a\\\\"b'],
   ['a\\b', 'a\\b'],
