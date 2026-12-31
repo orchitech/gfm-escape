@@ -13,6 +13,7 @@ import {
   type LinkTitleOptions,
   type TextOptions,
 } from './core/index.ts';
+import { checkOptionNames } from './optionNames.ts';
 
 /** Escaping options, see README. */
 export type EscapeOptions = TextOptions & LinkTitleOptions;
@@ -64,22 +65,9 @@ export interface Escaper {
   readonly linkTitle: (title: string, context?: EscapeContext) => string;
 }
 
-const OPTION_NAMES: Readonly<Record<keyof EscapeOptions, true>> = {
-  strikethrough: true,
-  extAutolink: true,
-  table: true,
-  emphasisNonDelimiters: true,
-  linkTitle: true,
-};
-
 /** The options with GFM on unless turned off. An unknown name throws. */
 function withDefaults(options: EscapeOptions): EscapeOptions {
-  const names = Object.keys(OPTION_NAMES);
-  for (const name of Object.keys(options)) {
-    if (names.indexOf(name) < 0) {
-      throw new TypeError(`Unknown option '${name}', expected one of: ${names.join(', ')}.`);
-    }
-  }
+  checkOptionNames(options);
   const { strikethrough = true, extAutolink = true, table = true } = options;
   return Object.assign({}, options, { strikethrough, extAutolink, table });
 }

@@ -21,6 +21,7 @@ import {
   type Image as ImageParts,
   type Link as LinkParts,
 } from './createEscaper.ts';
+import { checkOptionNames } from './optionNames.ts';
 import { resolveSyntax, Syntax, type SyntaxName } from './Syntax.ts';
 
 /** What escape() tells about its output, filled in by the codeSpan and linkTitle syntaxes. */
@@ -93,12 +94,14 @@ class GfmEscape {
   private readonly escapeSyntax: Escape;
 
   /**
-   * An escaper is meant to be created once and reused.
+   * An escaper is meant to be created once and reused. An unknown option
+   * or syntax name throws a TypeError.
    * @param opts escaping options, see README
    * @param syntax the syntax to escape for, or its name
    */
   constructor(opts?: GfmEscapeOptions | null, syntax: Syntax | SyntaxName = Syntax.text) {
     this.syntax = resolveSyntax(syntax);
+    checkOptionNames(opts ?? {});
     this.opts = Object.assign({}, opts);
     this.escapeSyntax = createEscape(this.syntax, this.opts);
   }
