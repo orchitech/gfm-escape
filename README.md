@@ -27,160 +27,225 @@ GfmEscape addresses these issues without significant performance penalty, as it
 is based on [UnionReplacer](https://www.npmjs.com/package/union-replacer).
 See below for more details.
 
-## Outline
-
-### Installation and usage
+## Installation
 
 Using [npm](https://www.npmjs.com/):
 ```bash
 npm install gfm-escape
 ```
 
-As an ES module or in CommonJS, e.g. in [Node.js](http://nodejs.org/) 18 or newer:
+The package works as an ES module and in CommonJS, e.g. in
+[Node.js](http://nodejs.org/) 18 or newer. It is ES2015 and has no build for
+script tags: bundle it with your code for browsers. TypeScript types come with it.
+
+## Usage
+
 ```js
-import GfmEscape from 'gfm-escape';
+import { createEscaper } from 'gfm-escape';
+// or in CommonJS: const { createEscaper } = require('gfm-escape');
+
+const md = createEscaper();
+
+md.text('# 1 snake_case *x*');
+// \# 1 snake_case \*x\*
+
+md.codeSpan('a`b');
+// ``a`b``
+
+md.link({ text: 'see www.a.cz [1]', href: 'https://a.cz/(x) y', title: 'say "hi"' });
+// [see www.a.cz \[1\]](https://a.cz/\(x\)%20y 'say "hi"')
+
+md.image({ alt: '[Image] *a*', src: '/a b.png' });
+// ![\[Image\] \*a\*](/a%20b.png)
+
+md.autolink('https://a.cz/x');
+// <https://a.cz/x>
 ```
+
+There is one function for each Markdown construction. It takes plain text and
+returns the whole construction with its delimiters, escaped so that it renders
+back as the same text.
+
+Create an escaper once and share it. The functions do not use `this`, so
+`const { text, link } = createEscaper()` works too.
+
+## Constructions
+
+Each construction has its own rules: `\*` is an asterisk in a paragraph, but
+a backslash and an asterisk in a code span. So choose the function by where the
+text goes, and do not put the output of one into another. The exception is
+the `markdown` of a link.
+
+The last parameter of each function is an optional [context](#context).
+
+### `text(input[, context])`
+
+Text in a paragraph, a heading, a table cell or a link.
+
+Any other Markdown may follow the output, so an `!` at the end is escaped, as it
+would make an image of a link after it: `Hello!` becomes `Hello\!`. So is an `&`
+at the end that the text after it could complete to an entity reference, e.g. in
+`AT&`.
+
+### `codeSpan(input[, context])`
+
+A code span with as many backticks around as the content needs. Line endings are
+written as spaces, which is how a code span renders them. No code span can be
+empty, so an empty input gives an empty string.
+
+### `link(link[, context])`
+
+A link, given as an object with:
+- `text`: the text of the link, which is escaped, or
+- `markdown`: the content of the link as Markdown that is ready, used instead of
+  `text`. Create it with `inLink: true` in the context.
+- `href`: the destination.
+- `title`: optional. Nothing is written for `null` or an empty string.
+
 ```js
-const GfmEscape = require('gfm-escape');
+const markdown = `${md.codeSpan('a|b', { inLink: true })} ${md.text('or *c*', { inLink: true })}`;
+md.link({ markdown, href: '/x' });
+// [`a|b` or \*c\*](/x)
 ```
 
-The package is ES2015 and has no build for script tags: bundle it with your
-code for browsers. TypeScript types come with it, e.g. `GfmEscape.EscapeOptions`,
-`GfmEscape.EscapeContext` and `GfmEscape.Metadata` for the parameters below.
-
-### Synopsis
-
+Markdown converters such as [Turndown](https://github.com/mixmark-io/turndown)
+have the content of a link converted already:
+```js
+turndownService.addRule('link', {
+  filter: (node) => node.nodeName === 'A' && node.hasAttribute('href'),
+  replacement: (content, node) => md.link({
+    markdown: content,
+    href: node.getAttribute('href'),
+    title: node.getAttribute('title'),
+  }),
+});
 ```
-escaper = new GfmEscape(escapingOptions[, syntax])
-newStr = escaper.escape(input[, gfmContext[, metadata]])
+
+### `image(image[, context])`
+
+An image, given as an object with `src` and optional `alt` and `title`.
+
+### `autolink(url[, context])`
+
+A CommonMark autolink of a URL with the `http`, `https` or `ftp` scheme or of an
+e-mail address. It returns `null` when there can be none:
+- for any other input, e.g. a relative URL,
+- if the link would show a different text than the URL, as with a space, which has
+  to be written as `%20`,
+- with `inLink: true`, as a link cannot have another link inside,
+- for an e-mail address that starts with `?` or `!`: at the start of a line, `<?`
+  and `<!` start an HTML block instead.
+
+```js
+const url = 'https://a.cz/a b';
+md.autolink(url) ?? md.link({ text: url, href: url });
+// [https://a.cz/a b](https://a.cz/a%20b)
 ```
 
-A created `GfmEscape` instance is intended to be reused and shared in your code.
+### `linkDestination(url[, context])` and `linkTitle(title[, context])`
 
-### Parameters
+Parts of a link, for links that `link()` does not write, such as link reference
+definitions. The title comes with its delimiters, of which the one that needs the
+fewest escapes is picked. Line endings in it are written as `&#10;` and `&#13;`, so
+the title stays on one line.
 
-`escapingOptions`: option object defining how to perform escaping, its keys
-correspond to individual replaces. When a replace option is set to any truthy
-value, suboption defaults are applied and can be overriden by passed suboptions.
-A single option object can be reused for instantiating escapers for
-different syntaxes, some options would just render irrelevant.
-The current full options are:
+```js
+`[docs]: ${md.linkDestination('/a b')} ${md.linkTitle('The "docs"')}`;
+// [docs]: /a%20b 'The "docs"'
+```
+
+## Context
+
+The context tells where the output goes. All its keys are optional:
 ```js
 {
-  strikethrough: { // default false
-    optimizeForDoubleTilde: false,
-  },
-  extAutolink: { // default false
-     breakUrl: false,
-     breakWww: false,
-     breaker: '<!-- -->',
-     allowedTransformations: [ 'entities', 'commonmark' ],
-     allowAddHttpScheme: false,
-     inImage: false,
-  },
-  table: true, // default false
-  emphasisNonDelimiters: { // default true
-    maxIntrawordUnderscoreRun: undefined,
-  },
-  linkTitle: { // always on
-    delimiters: [ '"', '\'', '()' ],
-    alwaysEscapeDelimiters: [],
-  },
+  inTable: true, // in a table cell, so pipes are escaped, default false
+  inLink: true, // in the text of a link, so nested links are suppressed, default false
+  inImage: true, // the same in the description of an image, default false
+  atLineStart: false, // the output does not start a line, default true
 }
 ```
-See below for more details.
- 
-`syntax`: suggests the syntax escaper is built for.
-The predefined syntaxes are available as members of `GfmEscape.Syntax` and can
-also be given by name, e.g. `new GfmEscape({}, 'codeSpan')`. An unknown name
-throws a `TypeError`. The syntaxes are:
-- `text`: normal text, the default. The output may be followed by any other
-  Markdown, so an `!` at the end is escaped, as it would make an image of a link
-  after it: `Hello!` becomes `Hello\!`. So is an `&` at the end that the text
-  after it could complete to an entity reference, e.g. in `AT&`.
-- `linkDestination`: text rendered `[sometext](here)`.
-- `cmAutolink`: text rendered `<here>`. Please note that a valid CommonMark must
-  contain a URI scheme, which cannot be addressed by the escaper. When deciding if
-  CommonMark autolink is an appropriate construct to use, we suggest to use
-  the `isEncodable(input)` and `wouldBeUnaltered(input)` methods on the
-  `Syntax.cmAutolink` object. `isEncodable()` refuses an e-mail address that
-  starts with `?` or `!`: at the start of a line, `<?` and `<!` start an HTML
-  block instead.
-- `codeSpan`: text rendered `` `here` ``. Line endings are written as spaces,
-  which is how a code span renders them.
-- `linkTitle`: text rendered `[text](destination "here")` or
-  `[text](destination 'here')` or `[text](destination (here))`. Line endings
-  are written as `&#10;` and `&#13;`, so the title stays on one line.
 
-`input`: the string to escape. Please note that correct escaping is currently
-only guaranteed when the input is trimmed and normalized in terms of whitespace.
-The library does not perform whitespace normalizing on its own, as it is often
-ensured by the source's origin, e.g. `textContent` of a normalized HTML DOM.
-Manual normalizing can be done with `input.trim().replace(/[ \t\n\r]+/g, ' ')`.
+```js
+md.codeSpan('a|b', { inTable: true });
+// `a\|b`
+
+md.text('# a', { atLineStart: false });
+// # a
+
+md.link({ text: 'a|b', href: '/x' }, { inTable: true });
+// [a\|b](/x)
+```
+
+It is about the output as a whole. What is inside a link or an image is escaped
+for that place without being told.
+
+With `atLineStart: false`, a block marker at the start of the input, such as `#`
+or `-`, stays unescaped: put the output only after other text on the line.
+
+## Input
+
+Correct escaping is currently only guaranteed when the input is trimmed and
+normalized in terms of whitespace. The library does not normalize whitespace on
+its own, as it is often ensured by the source's origin, e.g. `textContent` of
+a normalized HTML DOM. Manual normalizing can be done with
+`input.trim().replace(/[ \t\n\r]+/g, ' ')`.
+
 If it is intended to keep the source somewhat organized in lines, the minimum
 treatment to make escaping safe would be `input.replace(/^[ \t\r\n]+|[ \t]+$/gm, '')`.
 In such case, the caller has a responsibility to place the output correctly in
 the generated document. I.e. to indent all the lines when the context requires
 indenting.
 
-`gfmContext`: extra contextual information to be considered. The following
-contexts are available:
+## Options
+
+`createEscaper(options)` takes an object with the options of the individual
+replaces. An option set to `true` applies the defaults of its suboptions, an object
+overrides them. An unknown option throws a `TypeError`. These are the defaults:
 ```js
 {
-  inLink: true, // indicates suppressing nested links, default false
-  inImage: true, // similar to inLink for ![this image text](img.png), default false
-  inTable: true, // the output goes to a table cell, so pipes are escaped, default false
-  atLineStart: false, // the input does not start a line, default true
+  strikethrough: {
+    optimizeForDoubleTilde: false,
+  },
+  extAutolink: {
+    breakUrl: false,
+    breakWww: false,
+    breaker: '<!-- -->',
+    allowedTransformations: ['entities', 'commonmark'],
+    allowAddHttpScheme: false,
+    inImage: false,
+  },
+  table: true,
+  emphasisNonDelimiters: {
+    maxIntrawordUnderscoreRun: undefined,
+  },
+  linkTitle: { // always on
+    delimiters: ['"', '\'', '()'],
+    alwaysEscapeDelimiters: [],
+  },
 }
 ```
-With `atLineStart: false`, a block marker at the start of the input, such as
-`#` or `-`, stays unescaped: put the output only after other text on the line.
-When escaping, `metadata` is extra input-output parameter that collects
-metadata about the actual escaping. Currently `metadata` are used for
-`codeSpan` syntax and `linkTitle` syntax.
-```js
-const escaper = new GfmEscape({ table: true }, GfmEscape.Syntax.codeSpan);
-const x = {}; // not necessary as the surrounding delimiter is always '`'
-const context = { inTable: true };
-const escaped = escaper.escape('`array|string`', context, x);
-console.log(`\`${escaped}\``); // `` `array\|string` ``
-console.log(`${x.extraBacktickString.length} backticks and ${x.extraSpace.length} spaces added.`);
-// 1 backticks and 1 spaces added.
-```
-```js
-const linkTitleEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
-const x = {}; // needed as we let GfmEscape decide the surrounding delimiter
-let escaped = linkTitleEscaper.escape('cool "link \'title\'"', {}, x);
-console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
-// (cool "link 'title'")
 
-escaped = linkTitleEscaper.escape('average link title', {}, x);
-console.log(`${x.startDelimiter}${escaped}${x.endDelimiter}`);
-// "average link title"
-
-const rigidLinkTitleEscaper = new GfmEscape({
-  linkTitle: {
-    delimiters: '"',
-  }
-}, GfmEscape.Syntax.linkTitle);
-// metadata not necessary, as the surrounding delimiter will be always '"'
-escaped = rigidLinkTitleEscaper.escape('cool "link \'title\'"');
-console.log(`"${escaped}"`);
-// "cool \"link 'title'\""
+The first three are GitHub Flavored Markdown. For a renderer without them, turn
+them off:
+```js
+const cm = createEscaper({ strikethrough: false, extAutolink: false, table: false });
+cm.text('~x~ *https://a.cz*');
+// ~x~ \*https://a.cz\*
 ```
 
-#### Escaping options: `strikethrough`
+### `strikethrough`
 
-Defaults to `false`, i.e. '~' is not special and it is not escaped.
+If turned off, `~` is not special and it is not escaped.
 
 Suboptions:
 - `optimizeForDoubleTilde`: only eventual sequences of two tildes are escaped.
   Default `false`.
 
-#### Escaping options: `extAutolink`
+### `extAutolink`
 
-Defaults to `false`, i.e. autolinks are not detected and do not form special
-case for escaping.
+If turned off, autolinks are not detected and do not form special case for
+escaping.
 
 Suboptions:
 - `breakUrl`: if a string capable of forming extended url autolink is encountered,
@@ -198,7 +263,7 @@ Suboptions:
   target and text. The order indicates priority. Defaults to
   `['entities', 'commonmark']`. Available transformations are:
   - `'keep'`: always the most preferred, no reason to set it explicitly.
-  - `'entites'`: entity name references are used to escape trailing
+  - `'entities'`: entity name references are used to escape trailing
     characters. E.g. `*http://orchi.tech,*` becomes `\*http://orchi.tech,&ast;`.
   - `'commonmark'`: a CommonMark autolink is used to delimit the actual link
     part. E.g. `*http://orchi.tech,*` becomes `\*<http://orchi.tech>,\*`.
@@ -236,10 +301,10 @@ _How to choose the options_:
    might be better to set only `'breakUrl'`, as users may still expect www links
    to be autolinked in the plain text.
 
-#### Escaping options: `emphasisNonDelimiters`
+### `emphasisNonDelimiters`
 
-Defaults to `true`, i.e. intraword emphasis delimiters are not escaped if it is safe
-not to escape them. E.g. in `My account is joe_average.`, the underscore stays
+Intraword emphasis delimiters are not escaped if it is safe not to escape them,
+which is on by default. E.g. in `My account is joe_average.`, the underscore stays
 unescaped as `joe_average`, not ~~`joe\_average`~~.
 
 Suboptions:
@@ -250,15 +315,15 @@ Suboptions:
   mean no limit on unescaped intraword underscore run length.
   Defaults to `undefined`.
 
-#### Escaping options: `table`
+### `table`
 
-Defaults to `false`. If enabled, text that would make a table is escaped: the pipes
-of a line that looks like a table delimiter row, e.g. `---|---`.
+Text that would make a table is escaped: the pipes of a line that looks like a table
+delimiter row, e.g. `---|---`.
 
-Pipes in a table cell do not depend on this option, they are escaped with
-`gfmContext.inTable`. Before 0.3, `inTable` did nothing without `table`.
+Pipes in a table cell do not depend on this option, they are escaped with `inTable` in
+the [context](#context). Before 0.3, `inTable` did nothing without `table`.
 
-#### Escaping options: `linkTitle`
+### `linkTitle`
 
 A link title is always escaped. Before 0.3, `linkTitle: false` turned the
 escaping off, now it gives the defaults.
@@ -266,10 +331,84 @@ escaping off, now it gives the defaults.
 Suboptions:
 - `delimiters`: array of allowed delimiter to be chosen from or a single delimiter.
   Delimiters are `"`, `'` and `()`. When more delimiters are allowed, GfmEscape picks
-  the least interferring one. The picked delimiter is returned in metadata, as shown
-  in the example above.
+  the least interferring one.
 - `alwaysEscapeDelimiters`: array of delimiters that are always escaped.
 
+## The `GfmEscape` class
+
+The lower layer, which was the whole API before 0.3. It escapes what goes inside
+a construction and leaves its context and delimiters to the caller. Prefer
+`createEscaper()`, which takes care of both.
+
+```js
+import GfmEscape from 'gfm-escape';
+// or in CommonJS: const GfmEscape = require('gfm-escape');
+
+const escaper = new GfmEscape(options, syntax);
+const output = escaper.escape(input, gfmContext, metadata);
+```
+
+All parameters except `input` are optional. A created instance is intended to be
+reused and shared in your code.
+
+`options`: the [options](#options) above, but `strikethrough`, `extAutolink` and
+`table` are off unless turned on, and unknown options are ignored. One object can
+be reused for escapers of different syntaxes.
+
+`syntax`: one of the members of `GfmEscape.Syntax` or its name, e.g.
+`new GfmEscape({}, 'codeSpan')`. An unknown name throws a `TypeError`.
+- `text`: normal text, the default.
+- `linkDestination`: text rendered `[sometext](here)`.
+- `linkTitle`: text rendered `[text](destination "here")` or
+  `[text](destination 'here')` or `[text](destination (here))`.
+- `cmAutolink`: text rendered `<here>`. `isEncodable(input)` of
+  `GfmEscape.Syntax.cmAutolink` tells whether the input can be an autolink at all,
+  and `wouldBeUnaltered(input)` whether it needs no escaping.
+- `codeSpan`: text rendered `` `here` ``.
+
+`input`: the string to escape, see [Input](#input).
+
+`gfmContext`: the [context](#context) above. In link text and image descriptions,
+`inLink` or `inImage` has to be given.
+
+`metadata`: an object that `escape()` fills in with what the output needs around
+it, with the `codeSpan` and `linkTitle` syntaxes:
+```js
+const codeSpanEscaper = new GfmEscape({}, GfmEscape.Syntax.codeSpan);
+const x = {}; // not necessary as the surrounding delimiter is always '`'
+const code = codeSpanEscaper.escape('`array|string`', { inTable: true }, x);
+console.log(`\`${code}\``);
+// `` `array\|string` ``
+console.log(`${x.extraBacktickString.length} backticks and ${x.extraSpace.length} spaces added.`);
+// 1 backticks and 1 spaces added.
+```
+```js
+const linkTitleEscaper = new GfmEscape({}, GfmEscape.Syntax.linkTitle);
+const x = {}; // needed as we let GfmEscape decide the surrounding delimiter
+let title = linkTitleEscaper.escape('cool "link \'title\'"', {}, x);
+console.log(`${x.startDelimiter}${title}${x.endDelimiter}`);
+// (cool "link 'title'")
+
+title = linkTitleEscaper.escape('average link title', {}, x);
+console.log(`${x.startDelimiter}${title}${x.endDelimiter}`);
+// "average link title"
+
+const rigidLinkTitleEscaper = new GfmEscape({
+  linkTitle: {
+    delimiters: '"',
+  },
+}, GfmEscape.Syntax.linkTitle);
+// metadata not necessary, as the surrounding delimiter will be always '"'
+title = rigidLinkTitleEscaper.escape('cool "link \'title\'"');
+console.log(`"${title}"`);
+// "cool \"link 'title'\""
+```
+
+## TypeScript
+
+The types `EscapeOptions`, `EscapeContext`, `Escaper`, `Link` and `Image` are
+exported by name. They are also members of the class, e.g. `GfmEscape.Link`, together
+with `GfmEscape.Metadata`, `GfmEscape.Syntax` and `GfmEscape.SyntaxName`.
 
 ## GFM escaping details
 
@@ -314,7 +453,7 @@ implementation of GFM Spec, we have found a few interesting details...
   E.g. with the default settings, `https://or_chi.tech.<` leads to
   `https://or_chi.tech.&lt;` (wouldn't be detected as extended autolink by
   cmark-gfm), while `https://or_chi.tech.<~` leads to
-  `<https://or_chi.tech>\<\~` (forced CM autolink).
+  `<https://or_chi.tech>.\<\~` (forced CM autolink).
 - `cmark_gfm-004`: GFM spec says _If an autolink ends in a semicolon (;), we
   check to see if it appears to resemble an entity reference; if the preceding
   text is & followed by one or more alphanumeric characters. If so, it is
@@ -337,9 +476,11 @@ implementation of GFM Spec, we have found a few interesting details...
 ## Development
 
 The development toolchain requires Node.js 22.18 or newer, which runs
-TypeScript sources directly. `GfmEscape` (`src/GfmEscape.ts`) is built on
-the core in `src/core`, one escaper per syntax. tsdown bundles it to ES2015
-in ESM and CommonJS and checks the package with publint and attw.
+TypeScript sources directly. `createEscaper()` (`src/createEscaper.ts`) and
+`GfmEscape` (`src/GfmEscape.ts`) are built on the core in `src/core`, one escaper
+per syntax. tsdown bundles them to ES2015 and checks the package with publint and
+attw. The ES module (`src/index.ts`) exports both, `require()` gives the class
+with `createEscaper()` as its member.
 
 ```sh
 npm install        # builds the native cmark-gfm test dependency
