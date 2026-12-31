@@ -11,18 +11,17 @@ import {
   LinkDestinationEscaper,
   LinkTitleEscaper,
   TextEscaper,
-  type EscapeContext,
-  type LinkTitleOptions,
-  type TextOptions,
   type TitleDelimiter,
 } from './core/index.ts';
+import {
+  createEscaper,
+  type EscapeContext as GfmContext,
+  type EscapeOptions as GfmEscapeOptions,
+  type Escaper as ConstructionEscaper,
+  type Image as ImageParts,
+  type Link as LinkParts,
+} from './createEscaper.ts';
 import { resolveSyntax, Syntax, type SyntaxName } from './Syntax.ts';
-
-/** Escaping options, see README. One object can serve escapers of all syntaxes. */
-type GfmEscapeOptions = TextOptions & LinkTitleOptions;
-
-/** Where the escaped text goes, see README. */
-type GfmContext = Pick<EscapeContext, 'inLink' | 'inImage' | 'inTable' | 'atLineStart'>;
 
 /** What escape() tells about its output, filled in by the codeSpan and linkTitle syntaxes. */
 interface EscapeMetadata {
@@ -85,6 +84,8 @@ function createEscape(syntax: Syntax, opts: GfmEscapeOptions): Escape {
 class GfmEscape {
   /** The predefined syntaxes, see README */
   static readonly Syntax: typeof Syntax = Syntax;
+  /** The same function as the ES module exports by name */
+  static readonly createEscaper: typeof createEscaper = createEscaper;
 
   readonly syntax: Syntax;
   /** A copy of the options given */
@@ -115,10 +116,14 @@ class GfmEscape {
 
 // The CJS build exports the class itself (`module.exports = GfmEscape`), so
 // the declarations say `export = GfmEscape` and the types go to a namespace.
+// The types that index.ts exports by name are here under the same names.
 // eslint-disable-next-line @typescript-eslint/no-namespace -- types of `export =`
 declare namespace GfmEscape {
-  export type Options = GfmEscapeOptions;
-  export type Context = GfmContext;
+  export type EscapeOptions = GfmEscapeOptions;
+  export type EscapeContext = GfmContext;
+  export type Escaper = ConstructionEscaper;
+  export type Link = LinkParts;
+  export type Image = ImageParts;
   export type Metadata = EscapeMetadata;
   // `Syntax` inside the namespace is this alias, hence the indirection
   export type Syntax = GfmEscape['syntax'];

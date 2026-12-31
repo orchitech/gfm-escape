@@ -19,7 +19,7 @@ const recorded = vi.hoisted(() => ({
 }));
 
 vi.mock(import('../gfmEscape.ts'), async (importOriginal) => {
-  const { default: GfmEscape } = await importOriginal();
+  const { default: GfmEscape, createEscaper } = await importOriginal();
 
   class RecordingGfmEscape extends GfmEscape {
     private readonly recordedOpts: EscapeOptions;
@@ -38,7 +38,8 @@ vi.mock(import('../gfmEscape.ts'), async (importOriginal) => {
     }
   }
 
-  return { default: RecordingGfmEscape };
+  // its calls are not recorded, as releases before 0.3 have nothing to compare
+  return { default: RecordingGfmEscape, createEscaper };
 });
 
 afterEach(({ task }) => {

@@ -35,8 +35,11 @@ export interface ResolvedOptions {
  * Where the escaped text goes, given with each call.
  */
 export interface EscapeContext {
+  /** In a table cell, where `|` ends the cell */
   inTable?: boolean;
+  /** In the text of a link, which can have no link inside */
   inLink?: boolean;
+  /** In the description of an image */
   inImage?: boolean;
   /**
    * The text starts a line, so a block marker at its start is escaped.

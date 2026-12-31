@@ -17,4 +17,11 @@ assert.deepStrictEqual(metadata, { extraBacktickString: '`', extraSpace: '' });
 assert.strictEqual(GfmEscape.Syntax.cmAutolink.isEncodable('https://example.org'), true);
 assert.throws(() => new GfmEscape({}, 'nope'), TypeError);
 
+// createEscaper() is a member of the class, so it can be destructured
+const { createEscaper } = require('gfm-escape');
+const { link, codeSpan: code } = createEscaper();
+assert.strictEqual(link({ text: '[a]', href: '/x y', title: 'b' }), '[\\[a\\]](/x%20y "b")');
+assert.strictEqual(code('a|b', { inTable: true }), '`a\\|b`');
+assert.throws(() => createEscaper({ tables: true }), TypeError);
+
 console.log(`require() on Node ${process.version}: OK`);

@@ -40,6 +40,7 @@ function escapeMatch(m: string): string {
   }
 }
 
+const PERCENT_ENCODED = new RegExp(ENCODED);
 const ESCAPE = new TestedReplace(AUTOLINK, escapeMatch);
 const ESCAPE_IN_TABLE = new TestedReplace(`${AUTOLINK}|\\|`, escapeMatch);
 
@@ -56,6 +57,14 @@ export class CmAutolinkEscaper {
   /** Whether escape() leaves the input as it is, a pipe in a table aside. */
   static wouldBeUnaltered(input: string): boolean {
     return !ESCAPE.matches(input);
+  }
+
+  /**
+   * Whether the text of the autolink is the input. Percent-encoding shows in
+   * the text, `&amp;` and an escaped pipe do not.
+   */
+  static readsAsInput(input: string): boolean {
+    return !PERCENT_ENCODED.test(input);
   }
 
   escape(input: string, context: EscapeContext = {}): string {

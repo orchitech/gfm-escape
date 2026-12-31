@@ -45,8 +45,8 @@ const GfmEscape = require('gfm-escape');
 ```
 
 The package is ES2015 and has no build for script tags: bundle it with your
-code for browsers. TypeScript types come with it, e.g. `GfmEscape.Options`,
-`GfmEscape.Context` and `GfmEscape.Metadata` for the parameters below.
+code for browsers. TypeScript types come with it, e.g. `GfmEscape.EscapeOptions`,
+`GfmEscape.EscapeContext` and `GfmEscape.Metadata` for the parameters below.
 
 ### Synopsis
 
