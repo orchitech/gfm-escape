@@ -107,8 +107,9 @@ class GfmEscape {
    * @param gfmContext where the output goes
    * @param metadata filled in with what the output needs around it
    */
-  escape(input: string, gfmContext: GfmContext = {}, metadata: EscapeMetadata = {}): string {
-    return this.escapeSyntax(input, gfmContext, metadata);
+  escape(input: string, gfmContext?: GfmContext, metadata: EscapeMetadata = {}): string {
+    // JavaScript callers may give null, which a default value does not replace
+    return this.escapeSyntax(input, gfmContext ?? {}, metadata);
   }
 }
 
