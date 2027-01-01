@@ -240,7 +240,8 @@ async function main(): Promise<void> {
   }
   for (const g of groups) {
     if (filter && !filter.test(g.name)) continue;
-    const calls = generate(g, runs, seed).map((input) => ({ ...g.call, input }));
+    const inputs = await generate(g, runs, seed);
+    const calls = inputs.map((input) => ({ ...g.call, input }));
     results.push(runGroup(g.name, calls, builds, escapers));
   }
 

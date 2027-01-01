@@ -3,7 +3,7 @@
 // and gets the minimum whitespace treatment the README asks for: correct
 // escaping is only promised for such inputs.
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { EscapeOptions, GfmContext, SyntaxName } from '../../tools/builds.ts';
 
 /** An escape() call: escape input in context with a predefined syntax and options. */
@@ -87,11 +87,11 @@ export const groups: Group[] = [
  * @param runs how many inputs to generate before removing duplicates
  * @param seed fast-check seed, the same seed gives the same inputs
  */
-export function generate(g: Group, runs: number, seed: number): string[] {
+export async function generate(g: Group, runs: number, seed: number): Promise<string[]> {
   const arbitrary = fc.tuple(
     fc.constantFrom(...g.prefixes),
     fc.array(fc.constantFrom(...g.strings), { minLength: 1, maxLength: 14 }),
   ).map(([prefix, strings]) => normalize(prefix + strings.join('')));
-  const inputs = fc.sample(arbitrary, { numRuns: runs, seed });
+  const inputs = await fc.sample(arbitrary, { numRuns: runs, seed });
   return [...new Set(inputs)].filter((s) => s.length > 0);
 }
