@@ -1,7 +1,7 @@
 // Smoke test of the packed package, see require.cjs.
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-import GfmEscape from 'gfm-escape';
+import GfmEscape, { createEscaper } from 'gfm-escape';
 
 const require = createRequire(import.meta.url);
 const GfmEscapeCjs = require('gfm-escape');
@@ -21,5 +21,13 @@ for (const name of ['text', 'linkDestination', 'linkTitle', 'cmAutolink', 'codeS
     `import and require escape ${name} the same`,
   );
 }
+
+assert.strictEqual(GfmEscape.createEscaper, createEscaper);
+const image = { alt: '*a* www.example.org', src: '/x|y', title: '"b"' };
+assert.strictEqual(
+  createEscaper().image(image, { inTable: true }),
+  GfmEscapeCjs.createEscaper().image(image, { inTable: true }),
+  'import and require write an image the same',
+);
 
 console.log(`import on Node ${process.version}: OK`);

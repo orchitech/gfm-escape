@@ -85,7 +85,6 @@ export class LinkTitleEscaper {
   private readonly alwaysEscaped: readonly TitleDelimiter[];
   /** For each delimiter, the delimiter characters escaped when it is picked */
   private readonly escapedChars: Readonly<Record<TitleDelimiter, string>>;
-  private readonly table: boolean;
   private readonly firstLine: RegExp;
   private readonly firstLineStarts: Uint8Array;
   private readonly pattern: RegExp;
@@ -104,22 +103,20 @@ export class LinkTitleEscaper {
     this.alwaysEscaped = alwaysEscapeDelimiters;
     const charsOf = (picked: TitleDelimiter) => alwaysEscapeDelimiters.concat(picked).join('');
     this.escapedChars = { '"': charsOf('"'), '\'': charsOf('\''), '()': charsOf('()') };
-    this.table = !!opts.table;
 
     // 0.2 escapes block starts in a title too, though the title stays on
     // one line and a block start cannot follow its delimiter.
-    const blockStart = blockStartPattern(this.table);
+    const table = !!opts.table;
+    const blockStart = blockStartPattern(table);
     this.firstLine = new RegExp(blockStart, 'y');
-    this.firstLineStarts = blockStartFirstCharacters(this.table);
+    this.firstLineStarts = blockStartFirstCharacters(table);
     const alternatives = [
       `(\\r\\n?|\\n)(${blockStart})?`,
       '[\'"()]',
       backslash.pattern.source,
       characterReference.pattern.source,
+      '\\|',
     ];
-    if (this.table) {
-      alternatives.push('\\|');
-    }
     this.pattern = new RegExp(alternatives.join('|'), 'g');
   }
 
@@ -153,7 +150,7 @@ export class LinkTitleEscaper {
   escape(input: string, context: EscapeContext = {}): LinkTitle {
     const delimiter = this.pick(input);
     const escaped = this.escapedChars[delimiter];
-    const pipes = this.table && !!context.inTable;
+    const pipes = !!context.inTable;
     let from = 0;
     let marker = '';
     if (context.atLineStart !== false && this.firstLineStarts[input.charCodeAt(0)] === 1) {

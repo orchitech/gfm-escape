@@ -415,7 +415,7 @@ const FORBIDDEN_IN_COMMONMARK_AUTOLINK = /[\x00-\x1f\x7f<>\s]/;
  */
 function emit(run: Run, m: MatchingContext, out: string, end: number): string {
   run.consume(m, end);
-  const text = run.options.table && run.context.inTable ? out.replace(/\|/g, '\\|') : out;
+  const text = run.context.inTable ? out.replace(/\|/g, '\\|') : out;
   if (run.isolated && text.includes('`')) {
     writeKeepingBackticks(run, text, m.index);
     return '';

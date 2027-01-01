@@ -7,9 +7,7 @@
  * longer than any backtick run in the content, and a space inside them where
  * the content would join them or lose a space at its ends.
  */
-import type { EscapeContext, TextOptions } from './options.ts';
-
-export type CodeSpanOptions = Pick<TextOptions, 'table'>;
+import type { EscapeContext } from './options.ts';
 
 /** A code span is written as `fence + padding + content + padding + fence`. */
 export interface CodeSpan {
@@ -62,12 +60,6 @@ function needsPadding(s: string): boolean {
 }
 
 export class CodeSpanEscaper {
-  private readonly table: boolean;
-
-  constructor(opts: CodeSpanOptions = {}) {
-    this.table = !!opts.table;
-  }
-
   /**
    * An empty input gives an empty content, which no code span can have:
    * a fence alone is literal text.
@@ -79,7 +71,7 @@ export class CodeSpanEscaper {
     // cmark-gfm splits a table row at unescaped pipes before it parses the
     // inlines of the cells, and drops the backslash of `\|` in a code span too.
     // https://github.github.com/gfm/#example-200
-    if (this.table && context.inTable && content.includes('|')) {
+    if (context.inTable && content.includes('|')) {
       content = content.replace(PIPES, '\\|');
     }
     return { fence, padding, content };

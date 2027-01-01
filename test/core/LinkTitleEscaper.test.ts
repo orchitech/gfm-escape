@@ -122,10 +122,9 @@ describe('LinkTitleEscaper', () => {
       expect(escape(input).content).toBe(input);
     });
 
-    it('escapes pipes in a table with tables on', () => {
-      expect(escape('a|b', { table: true }, { inTable: true }).content).toBe('a\\|b');
-      expect(escape('a|b', { table: true }).content).toBe('a|b');
-      expect(escape('a|b', {}, { inTable: true }).content).toBe('a|b');
+    it.each([{}, { table: true }])('escapes pipes only in a table, options %j', (options) => {
+      expect(escape('a|b', options, { inTable: true }).content).toBe('a\\|b');
+      expect(escape('a|b', options).content).toBe('a|b');
     });
   });
 

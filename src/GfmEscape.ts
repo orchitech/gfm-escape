@@ -11,18 +11,17 @@ import {
   LinkDestinationEscaper,
   LinkTitleEscaper,
   TextEscaper,
-  type EscapeContext,
-  type LinkTitleOptions,
-  type TextOptions,
   type TitleDelimiter,
 } from './core/index.ts';
+import {
+  createEscaper,
+  type EscapeContext as GfmContext,
+  type EscapeOptions as GfmEscapeOptions,
+  type Escaper as ConstructionEscaper,
+  type Image as ImageParts,
+  type Link as LinkParts,
+} from './createEscaper.ts';
 import { resolveSyntax, Syntax, type SyntaxName } from './Syntax.ts';
-
-/** Escaping options, see README. One object can serve escapers of all syntaxes. */
-type GfmEscapeOptions = TextOptions & LinkTitleOptions;
-
-/** Where the escaped text goes, see README. */
-type GfmContext = Pick<EscapeContext, 'inLink' | 'inImage' | 'inTable' | 'atLineStart'>;
 
 /** What escape() tells about its output, filled in by the codeSpan and linkTitle syntaxes. */
 interface EscapeMetadata {
@@ -41,8 +40,8 @@ interface EscapeMetadata {
 type Escape = (input: string, context: GfmContext, metadata: EscapeMetadata) => string;
 
 /** The code span as 0.2 writes it: without the one backtick the caller adds. */
-function codeSpanEscape(opts: GfmEscapeOptions): Escape {
-  const escaper = new CodeSpanEscaper(opts);
+function codeSpanEscape(): Escape {
+  const escaper = new CodeSpanEscaper();
   return (input, context, metadata) => {
     const { fence, padding, content } = escaper.escape(input, context);
     const extraBacktickString = fence.slice(1);
@@ -68,15 +67,15 @@ function createEscape(syntax: Syntax, opts: GfmEscapeOptions): Escape {
       return (input, context) => escaper.escape(input, context);
     }
     case 'linkDestination': {
-      const escaper = new LinkDestinationEscaper(opts);
+      const escaper = new LinkDestinationEscaper();
       return (input, context) => escaper.escape(input, context);
     }
     case 'cmAutolink': {
-      const escaper = new CmAutolinkEscaper(opts);
+      const escaper = new CmAutolinkEscaper();
       return (input, context) => escaper.escape(input, context);
     }
     case 'codeSpan':
-      return codeSpanEscape(opts);
+      return codeSpanEscape();
     case 'linkTitle':
       return linkTitleEscape(opts);
   }
@@ -85,6 +84,8 @@ function createEscape(syntax: Syntax, opts: GfmEscapeOptions): Escape {
 class GfmEscape {
   /** The predefined syntaxes, see README */
   static readonly Syntax: typeof Syntax = Syntax;
+  /** The same function as the ES module exports by name */
+  static readonly createEscaper: typeof createEscaper = createEscaper;
 
   readonly syntax: Syntax;
   /** A copy of the options given */
@@ -107,17 +108,22 @@ class GfmEscape {
    * @param gfmContext where the output goes
    * @param metadata filled in with what the output needs around it
    */
-  escape(input: string, gfmContext: GfmContext = {}, metadata: EscapeMetadata = {}): string {
-    return this.escapeSyntax(input, gfmContext, metadata);
+  escape(input: string, gfmContext?: GfmContext, metadata: EscapeMetadata = {}): string {
+    // JavaScript callers may give null, which a default value does not replace
+    return this.escapeSyntax(input, gfmContext ?? {}, metadata);
   }
 }
 
 // The CJS build exports the class itself (`module.exports = GfmEscape`), so
 // the declarations say `export = GfmEscape` and the types go to a namespace.
+// The types that index.ts exports by name are here under the same names.
 // eslint-disable-next-line @typescript-eslint/no-namespace -- types of `export =`
 declare namespace GfmEscape {
-  export type Options = GfmEscapeOptions;
-  export type Context = GfmContext;
+  export type EscapeOptions = GfmEscapeOptions;
+  export type EscapeContext = GfmContext;
+  export type Escaper = ConstructionEscaper;
+  export type Link = LinkParts;
+  export type Image = ImageParts;
   export type Metadata = EscapeMetadata;
   // `Syntax` inside the namespace is this alias, hence the indirection
   export type Syntax = GfmEscape['syntax'];

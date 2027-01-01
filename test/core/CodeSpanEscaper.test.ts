@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CodeSpanEscaper,
-  type CodeSpan,
-  type CodeSpanOptions,
-  type EscapeContext,
-} from '../../src/core/index.ts';
+import { CodeSpanEscaper, type CodeSpan, type EscapeContext } from '../../src/core/index.ts';
 
-function escape(input: string, options: CodeSpanOptions = {}, context: EscapeContext = {}) {
-  return new CodeSpanEscaper(options).escape(input, context);
+function escape(input: string, context: EscapeContext = {}) {
+  return new CodeSpanEscaper().escape(input, context);
 }
 
 function write({ fence, padding, content }: CodeSpan): string {
@@ -49,15 +44,14 @@ describe('CodeSpanEscaper', () => {
     expect(escape('a\u2028b').content).toBe('a\u2028b');
   });
 
-  it('escapes pipes only in a table cell with tables on', () => {
-    expect(escape('a|b', { table: true }, { inTable: true }).content).toBe('a\\|b');
-    expect(escape('a\\|b', { table: true }, { inTable: true }).content).toBe('a\\\\|b');
-    expect(escape('a|b', { table: true }).content).toBe('a|b');
-    expect(escape('a|b', {}, { inTable: true }).content).toBe('a|b');
+  it('escapes pipes only in a table', () => {
+    expect(escape('a|b', { inTable: true }).content).toBe('a\\|b');
+    expect(escape('a\\|b', { inTable: true }).content).toBe('a\\\\|b');
+    expect(escape('a|b').content).toBe('a|b');
   });
 
   it('decides the space before it escapes pipes', () => {
-    expect(write(escape('|`', { table: true }, { inTable: true }))).toBe('`` \\|` ``');
+    expect(write(escape('|`', { inTable: true }))).toBe('`` \\|` ``');
   });
 
   it('gives an empty content for an empty input', () => {
