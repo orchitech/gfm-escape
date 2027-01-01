@@ -3,8 +3,8 @@
  *
  * A block start is escaped at the start of a line, where it would interrupt
  * the paragraph or turn it into another block:
- * - thematic break and `-` setext underline: https://spec.commonmark.org/0.31.2/#thematic-breaks
- * - `=` setext underline: https://spec.commonmark.org/0.31.2/#setext-headings
+ * - thematic break: https://spec.commonmark.org/0.31.2/#thematic-breaks
+ * - setext underline: https://spec.commonmark.org/0.31.2/#setext-headings
  * - bullet and ordered list item: https://spec.commonmark.org/0.31.2/#list-items
  * - ATX heading: https://spec.commonmark.org/0.31.2/#atx-headings
  * - tilde code fence: https://spec.commonmark.org/0.31.2/#fenced-code-blocks
@@ -30,7 +30,9 @@ const SPACE_AHEAD = '(?=\\s|$)';
 const THEMATIC_BREAK = ['-', '\\*', '_']
   .map((c) => `${c}(?:${SP}${c}){2,}${LINE_END_AHEAD}`)
   .join('|');
-const SETEXT_EQUALS = `=+${LINE_END_AHEAD}`;
+// A setext underline of a single `-` is matched as a bullet, one of three or
+// more as a thematic break.
+const SETEXT_UNDERLINE = `(?:=+|--)${LINE_END_AHEAD}`;
 const BULLET_OR_ATX = `(?:[-+*]|#{1,6})${SPACE_AHEAD}`;
 const TILDE_FENCE = '~(?=~~)';
 const ORDERED_ITEM = `\\d+[.)]${SPACE_AHEAD}`;
@@ -50,7 +52,7 @@ const TABLE_DELIMITER_ROW = (() => {
  * the order of 0.2: the first that matches wins.
  */
 export function blockStartPattern(table: boolean): string {
-  const alternatives = [THEMATIC_BREAK, SETEXT_EQUALS, BULLET_OR_ATX, TILDE_FENCE, ORDERED_ITEM];
+  const alternatives = [THEMATIC_BREAK, SETEXT_UNDERLINE, BULLET_OR_ATX, TILDE_FENCE, ORDERED_ITEM];
   if (table) {
     alternatives.unshift(TABLE_DELIMITER_ROW);
   }

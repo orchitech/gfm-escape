@@ -71,6 +71,22 @@ describe('TextEscaper', () => {
       expect(escape('# a\n> b\n- c\n1. d')).toBe('\\# a\n\\> b\n\\- c\n1\\. d');
     });
 
+    it.each([
+      ['a\n-', 'a\n\\-'],
+      ['a\n--', 'a\n\\--'],
+      ['a\n---', 'a\n\\---'],
+      ['a\n-- \nb', 'a\n\\-- \nb'],
+      ['a\r\n--\t', 'a\r\n\\--\t'],
+      ['a\n--  \nb', 'a\n\\--  <!-- spaces -->\nb'],
+      ['--', '\\--'],
+    ])('escapes a setext underline of any number of hyphens (B28): %j', (input, expected) => {
+      expect(escape(input)).toBe(expected);
+    });
+
+    it.each(['a\n--b', 'a\n-- b', 'a\n--=', 'a --'])('leaves hyphens that are not a setext underline: %j', (input) => {
+      expect(escape(input)).toBe(input);
+    });
+
     it('leaves the first line alone when the input does not start a line', () => {
       expect(escape('# a\n# b', {}, { atLineStart: false })).toBe('# a\n\\# b');
     });
