@@ -352,8 +352,8 @@ All parameters except `input` are optional. A created instance is intended to be
 reused and shared in your code.
 
 `options`: the [options](#options) above, but `strikethrough`, `extAutolink` and
-`table` are off unless turned on, and unknown options are ignored. One object can
-be reused for escapers of different syntaxes.
+`table` are off unless turned on. One object can be reused for escapers of
+different syntaxes.
 
 `syntax`: one of the members of `GfmEscape.Syntax` or its name, e.g.
 `new GfmEscape({}, 'codeSpan')`. An unknown name throws a `TypeError`.
